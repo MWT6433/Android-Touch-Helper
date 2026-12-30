@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--adb", required=True)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--smoke-attempts", type=int, choices=range(1,4), default=1, help="Number of initial normal trials before positive-smoke decision; all count in the 12 trials")
     parser.add_argument("--fast-transition-only", action="store_true", help="Supplemental 50ms transition test after the full M0 run")
     parser.add_argument("--approved", action="store_true", help="I authorize temporary control of original/test AdSkip services and fixture navigation")
     args = parser.parse_args()
@@ -95,15 +96,22 @@ def main():
                 raise RuntimeError("OFF control invalid; potential interference or fixture failure")
         set_services([x for x in current_services() if not (is_original(x) or is_test(x))]+[TEST_COMPONENT])
         time.sleep(1.5)
+        # Inspect only our isolated process/service. Never read other service logs or UI.
+        service_dump=adb("shell","dumpsys","activity","services",TEST[:-1])
+        test_pid=adb("shell","pidof",TEST[:-1])
+        report["service_binding"]={"test_process_alive":bool(re.fullmatch(r"\d+",test_pid)),
+                                   "service_record_present":"TouchHelperService" in service_dump}
+        save()
+        print(json.dumps({"service_binding":report["service_binding"]}),flush=True)
         if args.fast_transition_only:
             for index in range(5): trial("on","fast_transition",index)
         else:
             # Positive smoke case first; do not spend the full suite on a non-functional setup.
-            first=trial("on","normal",0)
-            if first["cause"]!="skip" or first["wrong"]!=0:
+            first=[trial("on","normal",i) for i in range(args.smoke_attempts)]
+            if not any(row["cause"]=="skip" for row in first) or any(row["wrong"]!=0 for row in first):
                 raise RuntimeError("Positive smoke test failed; check service binding/disclosure")
             for scenario,count in [("normal",12),("composite",5),("sticky",2),("decoy",2),("noad",3),("transition",4)]:
-                for index in range(1 if scenario=="normal" else 0,count):
+                for index in range(args.smoke_attempts if scenario=="normal" else 0,count):
                     trial("on",scenario,index)
         # Read only the test process's PSS, after all fixture trials.
         adb("shell","input","keyevent","KEYCODE_HOME")

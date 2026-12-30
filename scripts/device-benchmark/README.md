@@ -15,6 +15,8 @@ This suite measures actual fixture dismissal on an Android device, not log messa
 python scripts/device-benchmark/run_device_m0.py --adb <adb executable> --serial <authorized serial> --output scripts/output/m0-device.json --approved
 ```
 
+Optional `--smoke-attempts 3` allows up to three initial normal cases before declaring a non-functional setup. Every smoke trial is counted among the 12 normal cases, and any aborted prior run must be retained; never exclude a miss. The runner records whether the isolated service process and service record exist after enabling it, without reading other apps.
+
 The `--approved` flag must reflect actual user authorization for temporary switching of only original and isolated AdSkip services and automated fixture navigation. The runner first tests with both AdSkip services disabled, then enables only the test service; other services stay unchanged. It restores the original AdSkip enabled setting in `finally`. Afterward verify that the original is enabled as before and that other services are unchanged, then uninstall only the two temporary test packages created during this run (do not uninstall a preexisting package). If USB disconnects before restoration, help the user restore the original setting before continuing.
 
 ## Cases
