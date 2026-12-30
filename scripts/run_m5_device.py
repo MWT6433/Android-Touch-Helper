@@ -160,7 +160,7 @@ def main():
     if any(x.startswith(APP+"/") for x in before):raise RuntimeError("Test service already present")
     others=[x for x in before if not is_own(x)]
     def set_lab_services(items):
-        if a.soak and set(x for x in services() if not is_own(x))!=set(others):
+        if (a.soak or a.m62) and set(x for x in services() if not is_own(x))!=set(others):
             raise RuntimeError("Unrelated accessibility services changed; stop without overwriting them")
         set_services(items)
     report={"scope":"isolated synthetic warm-service Java/Rust soak; no real app/battery claim" if a.soak else
@@ -168,7 +168,7 @@ def main():
             "device":{"model":adb("shell","getprop","ro.product.model"),"android":adb("shell","getprop","ro.build.version.release"),
                       "sdk":adb("shell","getprop","ro.build.version.sdk")},
             "orders":list(orders),"corrected":a.corrected,"m51":a.m51,"backend_names":names,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
-    if a.m62:report.update(m62=True)
+    if a.m62:report.update(m62=True,activation=[])
     if a.soak:report.update(soak=True,cycles_per_block=a.soak_cycles,idle_seconds_per_block=a.soak_idle_seconds,
                             watchdog_budget_minutes=a.soak_budget_minutes)
     prefix=uuid.uuid4().hex[:10]
@@ -274,6 +274,62 @@ def main():
             time.sleep(1)
         raise RuntimeError("Watchdog exit could not be verified")
 
+    def launch_lab():
+        launch=adb("shell","am","start","-W","-n",APP+"/com.zfdang.touchhelper.MainActivity")
+        if "Error" in launch or "Exception" in launch:raise RuntimeError("Lab launch failed")
+        adb("shell","input","keyevent","KEYCODE_HOME")
+        time.sleep(.5)
+
+    def lab_registered():
+        # Install success may precede Samsung post-install optimization/force-stop.
+        # Verify the exact declared service, not merely package presence.
+        try:
+            raw=adb("shell","cmd","package","query-services","--brief","--components",
+                    "--user","0","-a","android.accessibilityservice.AccessibilityService","-p",APP)
+            return any(line.strip()==COMPONENT for line in raw.splitlines())
+        except subprocess.CalledProcessError:
+            return False
+
+    def activate_m62(backend,round_no):
+        for attempt in range(1,4):
+            heartbeat()
+            live=services()
+            if any(x.startswith(ORIGINAL+"/") for x in live):
+                raise RuntimeError("Original service restored during test; refusing to re-disable")
+            if set(x for x in live if not is_own(x))!=set(others):
+                raise RuntimeError("Unrelated accessibility services changed; stop")
+            diagnostic={"backend":backend,"round":round_no,"attempt":attempt,"result":"waiting_registration"}
+            report["activation"].append(diagnostic);save()
+            # Wait for PackageManager registration and a short quiet interval.
+            for _ in range(8):
+                heartbeat()
+                if lab_registered():
+                    time.sleep(1.5)
+                    if lab_registered():break
+                time.sleep(.5)
+            else:
+                diagnostic["result"]="service_not_registered";save()
+                continue
+            launch_lab()
+            heartbeat()
+            try:
+                set_lab_services(others+[COMPONENT])
+                time.sleep(1.0)
+                heartbeat()
+                if set(services())!=set(others+[COMPONENT]):
+                    raise RuntimeError("Service settings did not settle")
+                process=pid(APP)
+            except (RuntimeError,subprocess.CalledProcessError):
+                # A bounded retry is allowed only while the original is still
+                # disabled, all unrelated services remain intact, and the
+                # device-local watchdog is live; never bypass system restrictions.
+                diagnostic["result"]="activation_unsettled";save()
+                time.sleep(1)
+                continue
+            diagnostic["result"]="enabled";save()
+            return process
+        raise RuntimeError("Lab service activation did not settle after registration and 3 attempts")
+
     def sample(process, phase):
         heartbeat()
         stable=pid(APP)==process
@@ -338,12 +394,12 @@ def main():
                 if "Success" not in adb("install",str(apkdir/names[backend]),timeout=90):raise RuntimeError("Install failed")
                 # Android may discard enabled service entries for freshly installed/stopped
                 # packages. Launch only our consented fixture-limited lab, then leave it.
-                launch=adb("shell","am","start","-W","-n",APP+"/com.zfdang.touchhelper.MainActivity")
-                if "Error" in launch or "Exception" in launch:raise RuntimeError("Lab launch failed")
-                adb("shell","input","keyevent","KEYCODE_HOME")
-                time.sleep(.5)
-                set_lab_services(others+[COMPONENT]);time.sleep(2)
-                process=pid(APP)
+                if a.m62:
+                    process=activate_m62(backend,round_no)
+                else:
+                    launch_lab()
+                    set_lab_services(others+[COMPONENT]);time.sleep(2)
+                    process=pid(APP)
                 block={"backend":backend,"round":round_no,"battery_before":battery(),
                        "cpu_ticks_before":cpu_ticks(process),"pss_before_kib":pss()}
                 first=len(report["runs"])

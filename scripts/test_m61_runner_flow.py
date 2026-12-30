@@ -17,6 +17,7 @@ class FakeLab:
         self.original=runner.ORIGINAL+"/com.zfdang.touchhelper.TouchHelperService"
         self.other="example.other/.Service"
         self.services=[self.original,self.other]
+        self.registration_race_seen=False
         self.packages={runner.ORIGINAL}
         self.route=None
         self.marker=False
@@ -69,7 +70,11 @@ class FakeLab:
         if k=="getprop":return "fake-model" if x[1]=="ro.product.model" else "36"
         if x[:2]==["settings","get"]:return ":".join(self.services)
         if k.startswith("settings put secure "):
-            self.services=k.split(" ")[-1].strip("'").split(":");return ""
+            self.services=k.split(" ")[-1].strip("'").split(":")
+            if self.fault=="registration_race" and runner.COMPONENT in self.services and not self.registration_race_seen:
+                self.services.remove(runner.COMPONENT)
+                self.registration_race_seen=True
+            return ""
         if k.startswith("command -v nohup"):return "/system/bin/nohup"
         if k.startswith(("printf %s","sh -n","kill -0")):return ""
         if k.startswith("read -r uptime rest < /proc/uptime"):self.marker=True;return ""
@@ -88,6 +93,7 @@ class FakeLab:
             return "100 (lab) "+" ".join(["S"]+["0"]*10+[str(int(self.clock*2)),"0"]+["0"]*5)
         if x[:2]==["dumpsys","meminfo"]:return "TOTAL PSS: 51000"
         if x[:2]==["dumpsys","battery"]:return "temperature: 290\nlevel: 79\nUSB powered: true"
+        if x[:3]==["cmd","package","query-services"]:return runner.COMPONENT if runner.APP in self.packages else "No services found"
         if k=="input":return ""
         if x[:2]==["am","force-stop"]:return ""
         if x[:2]==["am","start"]:
@@ -113,7 +119,7 @@ class RunnerFlow(unittest.TestCase):
                  patch.object(runner.subprocess,"run",lab.run), \
                  patch.object(runner.time,"monotonic",lab.monotonic), \
                  patch.object(runner.time,"sleep",lab.sleep), contextlib.redirect_stdout(io.StringIO()):
-                if fault:
+                if fault and fault!="registration_race":
                     with self.assertRaises(RuntimeError):runner.main()
                 else:runner.main()
             report=json.loads(out.read_text(encoding="utf-8"))
@@ -137,6 +143,12 @@ class RunnerFlow(unittest.TestCase):
         self.assertEqual(r["summary"]["B"]["positive_success"],10)
         self.assertEqual(r["summary"]["B"]["scenarios"]["burst"]["total"],4)
         self.assertEqual(r["summary"]["B"]["burst_target_latency_ms"]["median"],91)
+    def test_m62_registration_race_retries_without_overwriting_other_services(self):
+        r=self.execute("registration_race",m62=True)
+        self.assertTrue(r["completed"])
+        self.assertEqual(r["activation"][0]["result"],"activation_unsettled")
+        self.assertEqual(r["activation"][1]["result"],"enabled")
+        self.assertEqual(len(r["runs"]),39)
     def test_failed_route_restores(self):
         r=self.execute("fallback")
         self.assertFalse(r.get("completed",False))

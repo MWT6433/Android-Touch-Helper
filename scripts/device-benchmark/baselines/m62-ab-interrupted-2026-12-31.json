@@ -1,0 +1,530 @@
+{
+  "scope": "isolated synthetic equal release-build A / B; no real app/battery claim",
+  "device": {
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36"
+  },
+  "orders": [
+    "AB",
+    "BA"
+  ],
+  "corrected": false,
+  "m51": false,
+  "backend_names": {
+    "A": "J-m62-off.apk",
+    "B": "J-m62-on.apk"
+  },
+  "apks": {
+    "J-m62-off.apk": {
+      "sha256": "b7a87e89b92d9bef43ef84fd457301008e01461b2750d5f911045e92b2ab34a3",
+      "bytes": 2066198
+    },
+    "J-m62-on.apk": {
+      "sha256": "25afc47782f3da567ee8cd61680f4c9c45b1c5e4a4f1beb9f560bf3a50664893",
+      "bytes": 2066198
+    },
+    "fixture-m62.apk": {
+      "sha256": "ed557b331bf50f2bd95dc3ee734052159b14b95009a62b1d92d1d45865dbdbc1",
+      "bytes": 16963
+    }
+  },
+  "runs": [
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8006,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1848188249,
+      "shown_ms": 1848188307,
+      "final_ms": 1848197917
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8004,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1848198921,
+      "shown_ms": 1848199012,
+      "final_ms": 1848208619
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 2,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1848209979,
+      "shown_ms": 1848210080,
+      "final_ms": 1848211733
+    }
+  ],
+  "blocks": [],
+  "restored": true,
+  "removed": true,
+  "m62": true,
+  "watchdog_armed": true,
+  "summary": {
+    "A": {
+      "trials": 0,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 0,
+      "positive_total": 0,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scenarios": {
+        "normal": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "crowded": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst_noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        }
+      },
+      "content_events": {
+        "source": 0,
+        "direct": 0,
+        "merged": 0,
+        "trailing": 0,
+        "refresh_miss": 0
+      },
+      "burst_target_latency_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "B": {
+      "trials": 0,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 0,
+      "positive_total": 0,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scenarios": {
+        "normal": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "crowded": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst_noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        }
+      },
+      "content_events": {
+        "source": 0,
+        "direct": 0,
+        "merged": 0,
+        "trailing": 0,
+        "refresh_miss": 0
+      },
+      "burst_target_latency_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  },
+  "failure_kind": "RuntimeError",
+  "failure_reason": "Service settings did not settle",
+  "watchdog_disarmed": true
+}
