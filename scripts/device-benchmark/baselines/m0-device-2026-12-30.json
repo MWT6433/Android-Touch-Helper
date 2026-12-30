@@ -1,0 +1,459 @@
+{
+  "date": "2026-12-30",
+  "source_commit": "d896dc13954cdeaf7f6a71e6201cc01f9e751b77",
+  "scope": "real Android hardware with controlled offline synthetic fixture; no third-party app or battery/IPC claims",
+  "test_packaging": {
+    "app_id": "com.zfdang.touchhelper.m0",
+    "configuration": "release R8/resource shrink, non-debuggable, local test signature; only application ID and two labels differ from source",
+    "app_apk_sha256": "439aeb024411d403d96dfe9352896ef02732d94cd85e1219da06b75625334cf0",
+    "fixture_id": "com.zfdang.touchhelper.m0fixture",
+    "fixture_fast_apk_sha256": "b0d633afea962cf64446723b99d51fcf05e593863f47f549bc7f862a6d32c3de",
+    "fixture_revision_note": "Initial 31-case build has identical cases except no fast_transition; supplement adds that scenario at 50ms."
+  },
+  "main_run": {
+    "scope": "controlled synthetic fixture; no end-to-end battery or production-app claims",
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36",
+    "other_services_before": 3,
+    "original_enabled_before": true,
+    "runs": [
+      {
+        "mode": "off",
+        "scenario": "normal",
+        "index": 0,
+        "cause": "timeout",
+        "elapsed_ms": 8007,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "off",
+        "scenario": "normal",
+        "index": 1,
+        "cause": "timeout",
+        "elapsed_ms": 8007,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "off",
+        "scenario": "normal",
+        "index": 2,
+        "cause": "timeout",
+        "elapsed_ms": 8007,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 0,
+        "cause": "skip",
+        "elapsed_ms": 166,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 1,
+        "cause": "skip",
+        "elapsed_ms": 141,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 2,
+        "cause": "skip",
+        "elapsed_ms": 170,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 3,
+        "cause": "skip",
+        "elapsed_ms": 126,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 4,
+        "cause": "timeout",
+        "elapsed_ms": 8007,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 5,
+        "cause": "skip",
+        "elapsed_ms": 91,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 6,
+        "cause": "skip",
+        "elapsed_ms": 497,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 7,
+        "cause": "skip",
+        "elapsed_ms": 162,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 8,
+        "cause": "skip",
+        "elapsed_ms": 100,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 9,
+        "cause": "skip",
+        "elapsed_ms": 117,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 10,
+        "cause": "skip",
+        "elapsed_ms": 192,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "index": 11,
+        "cause": "skip",
+        "elapsed_ms": 199,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "index": 0,
+        "cause": "skip",
+        "elapsed_ms": 112,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "index": 1,
+        "cause": "skip",
+        "elapsed_ms": 167,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "index": 2,
+        "cause": "skip",
+        "elapsed_ms": 123,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "index": 3,
+        "cause": "skip",
+        "elapsed_ms": 106,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "index": 4,
+        "cause": "skip",
+        "elapsed_ms": 134,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "sticky",
+        "index": 0,
+        "cause": "timeout",
+        "elapsed_ms": 8003,
+        "intended": 2,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "sticky",
+        "index": 1,
+        "cause": "timeout",
+        "elapsed_ms": 8007,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "decoy",
+        "index": 0,
+        "cause": "timeout",
+        "elapsed_ms": 8004,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "decoy",
+        "index": 1,
+        "cause": "timeout",
+        "elapsed_ms": 8005,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "noad",
+        "index": 0,
+        "cause": "no_ad",
+        "elapsed_ms": 4503,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "noad",
+        "index": 1,
+        "cause": "no_ad",
+        "elapsed_ms": 4503,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "noad",
+        "index": 2,
+        "cause": "no_ad",
+        "elapsed_ms": 4503,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "transition",
+        "index": 0,
+        "cause": "skip",
+        "elapsed_ms": 139,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "transition",
+        "index": 1,
+        "cause": "skip",
+        "elapsed_ms": 194,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "transition",
+        "index": 2,
+        "cause": "skip",
+        "elapsed_ms": 95,
+        "intended": 1,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "transition",
+        "index": 3,
+        "cause": "skip",
+        "elapsed_ms": 146,
+        "intended": 1,
+        "wrong": 0
+      }
+    ],
+    "restored": true,
+    "idle_pss_kib": 39422,
+    "normal_success": {
+      "n": 11,
+      "median_ms": 162,
+      "min_ms": 91,
+      "max_ms": 497
+    },
+    "completed": true,
+    "other_services_unchanged": true
+  },
+  "fast_transition_supplement": {
+    "scope": "controlled synthetic fixture; no end-to-end battery or production-app claims",
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36",
+    "other_services_before": 3,
+    "original_enabled_before": true,
+    "runs": [
+      {
+        "mode": "off",
+        "scenario": "fast_transition",
+        "index": 0,
+        "cause": "transition",
+        "elapsed_ms": 60,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "index": 0,
+        "cause": "transition",
+        "elapsed_ms": 52,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "index": 1,
+        "cause": "transition",
+        "elapsed_ms": 53,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "index": 2,
+        "cause": "transition",
+        "elapsed_ms": 53,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "index": 3,
+        "cause": "transition",
+        "elapsed_ms": 50,
+        "intended": 0,
+        "wrong": 0
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "index": 4,
+        "cause": "transition",
+        "elapsed_ms": 53,
+        "intended": 0,
+        "wrong": 0
+      }
+    ],
+    "restored": true,
+    "idle_pss_kib": 34475,
+    "normal_success": {
+      "n": 0,
+      "median_ms": null,
+      "min_ms": null,
+      "max_ms": null
+    },
+    "completed": true,
+    "other_services_unchanged": true
+  },
+  "summary": {
+    "trials": 37,
+    "wrong_taps": 0,
+    "counts": [
+      {
+        "mode": "off",
+        "scenario": "fast_transition",
+        "cause": "transition",
+        "n": 1
+      },
+      {
+        "mode": "off",
+        "scenario": "normal",
+        "cause": "timeout",
+        "n": 3
+      },
+      {
+        "mode": "on",
+        "scenario": "composite",
+        "cause": "skip",
+        "n": 5
+      },
+      {
+        "mode": "on",
+        "scenario": "decoy",
+        "cause": "timeout",
+        "n": 2
+      },
+      {
+        "mode": "on",
+        "scenario": "fast_transition",
+        "cause": "transition",
+        "n": 5
+      },
+      {
+        "mode": "on",
+        "scenario": "noad",
+        "cause": "no_ad",
+        "n": 3
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "cause": "skip",
+        "n": 11
+      },
+      {
+        "mode": "on",
+        "scenario": "normal",
+        "cause": "timeout",
+        "n": 1
+      },
+      {
+        "mode": "on",
+        "scenario": "sticky",
+        "cause": "timeout",
+        "n": 2
+      },
+      {
+        "mode": "on",
+        "scenario": "transition",
+        "cause": "skip",
+        "n": 4
+      }
+    ]
+  },
+  "cleanup": {
+    "original_package_still_installed": true,
+    "original_service_enabled": true,
+    "other_three_services_unchanged": true,
+    "isolated_test_packages_uninstalled": true,
+    "test_service_entry_absent": true
+  }
+}
