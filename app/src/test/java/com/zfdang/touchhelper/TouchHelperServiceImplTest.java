@@ -1499,6 +1499,48 @@ public class TouchHelperServiceImplTest {
         assertEquals(0,oldClicks.get());assertEquals(0,newClicks.get());
     }
 
+    @Test public void m63MovedStickyControlCannotResetProductionBudget() {
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo initial=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        AccessibilityNodeInfo shifted=guardedNode(AD_PKG,17,new Rect(797,100,1000,180),clicks);
+        AccessibilityNodeInfo shiftedAgain=guardedNode(AD_PKG,17,new Rect(794,100,1000,180),clicks);
+        service.activeRoot=initial;
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,17,1,android.os.SystemClock.uptimeMillis()+10000,()->true,true);
+        ActionExecutor action=new ActionExecutor(service,p->true,s->{});
+        ActionExecutor.ClickSession session=new ActionExecutor.ClickSession();
+        assertEquals(ActionExecutor.ClickResult.CLICKED,action.clickGuarded(initial,false,"test",session,n->true,guard));
+        service.activeRoot=shifted;
+        ShadowSystemClock.advanceBy(Duration.ofMillis(264));
+        assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(shifted,false,"test",session,n->true,guard));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(300));
+        assertEquals(ActionExecutor.ClickResult.CLICKED,action.clickGuarded(shifted,false,"test",session,n->true,guard));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(1035));
+        service.activeRoot=shiftedAgain;
+        assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(shiftedAgain,false,"test",session,n->true,guard));
+        assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(shifted,false,"test",session,n->true,guard));
+        assertFalse(action.clickGuardedPosition(100,100,session,guard));
+        assertEquals(2,clicks.get());assertEquals(0,gestures());
+        // Only a genuinely new skip session gets a fresh budget.
+        assertEquals(ActionExecutor.ClickResult.CLICKED,action.clickGuarded(shiftedAgain,false,"test",new ActionExecutor.ClickSession(),n->true,guard));
+        assertEquals(3,clicks.get());
+    }
+
+    @Test public void m63PositionAndNodeShareProductionBudget() {
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo node=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        service.activeRoot=node;
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,17,1,android.os.SystemClock.uptimeMillis()+10000,()->true,true);
+        ActionExecutor action=new ActionExecutor(service,p->true,s->{});
+        ActionExecutor.ClickSession session=new ActionExecutor.ClickSession();
+        assertTrue(action.clickGuardedPosition(100,100,session,guard));
+        assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(node,false,"test",session,n->true,guard));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(600));
+        assertEquals(ActionExecutor.ClickResult.CLICKED,action.clickGuarded(node,false,"test",session,n->true,guard));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(600));
+        assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(node,false,"test",session,n->true,guard));
+        assertEquals(1,clicks.get());assertEquals(1,gestures());
+    }
+
     @Test public void m63DisabledFirstKeywordDoesNotHideValidSibling() throws Exception {
         useGuardMode(GuardMode.PRODUCTION);
         AtomicInteger refused=new AtomicInteger(),valid=new AtomicInteger();

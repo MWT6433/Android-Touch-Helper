@@ -706,9 +706,10 @@ public class TouchHelperServiceImpl {
         LiveTarget guard;
         try {guard=liveTarget(root.getWindowId(),foregroundGeneration.get());}
         finally {AccessibilityNodes.recycle(root);}
+        final ClickSession captured=session;
         if(positionClickFuture!=null)positionClickFuture.cancel(false);
         positionClickFuture=taskExecutorService.schedule(()->{
-            if(guard.position(x,y))actionExecutor.click(x,y,0,40);
+            actionExecutor.clickGuardedPosition(x,y,captured,guard);
         },PACKAGE_POSITION_CLICK_FIRST_DELAY,TimeUnit.MILLISECONDS);
     }
 

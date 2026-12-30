@@ -27,6 +27,20 @@ final class ActionExecutor {
         final Map<String, ClickAttempt> clickedWidgets = new ConcurrentHashMap<>();
         /** set once a widget rule got its final attempt; widget matching then stops for this process */
         volatile boolean widgetRulesDone;
+        // Production safety budget is independent of node identity. Layout changes can
+        // produce a new class/id/bounds key for the same on-screen control.
+        private int productionAttempts;
+        private long productionLastUptime;
+        synchronized boolean productionAvailable() {
+            return productionAttempts < MAX_CLICK_ATTEMPTS &&
+                    (productionAttempts == 0 || SystemClock.uptimeMillis() - productionLastUptime >= CLICK_RETRY_MIN_INTERVAL_MS);
+        }
+        synchronized boolean reserveProductionAction() {
+            if (!productionAvailable()) return false;
+            productionAttempts++;
+            productionLastUptime = SystemClock.uptimeMillis();
+            return true;
+        }
     }
 
     /**
@@ -204,6 +218,7 @@ final class ActionExecutor {
                              ClickSession session, Recheck rule, LiveTarget guard,String route,
                              String expectedKey,Runnable authorize) {
         long actionStart=M5Metrics.start();
+        if (guard.productionPolicy && !session.productionAvailable()) return ClickResult.NONE;
         if (!guard.validate(node,rule)) return ClickResult.NONE;
         String key=clickKey(node);
         if ((expectedKey!=null&&!expectedKey.equals(key)) || !canClick(key,session)) return ClickResult.NONE;
@@ -230,6 +245,10 @@ final class ActionExecutor {
             }
             Rect r=new Rect();node.getBoundsInScreen(r);
             if(gesture?!guard.position(r.centerX(),r.centerY()):!guard.foreground())return ClickResult.NONE;
+            // A changed bounds/id key must never grant extra attempts. Reserve immediately
+            // before dispatch. Even an explicitly rejected/ambiguous Android action consumes
+            // this conservative production budget; no exception may reopen it.
+            if(guard.productionPolicy&&!session.reserveProductionAction())return ClickResult.NONE;
             if(attempt==null){attempt=new ClickAttempt();session.clickedWidgets.put(key,attempt);}
             attempt.attempts=done+1;attempt.lastUptime=SystemClock.uptimeMillis();
             if(gesture) {
@@ -244,6 +263,13 @@ final class ActionExecutor {
         M5Metrics.action(route,actionStart,gesture);
         toastSink.accept(toast);
         return attempt.attempts>=MAX_CLICK_ATTEMPTS ? ClickResult.FINAL : ClickResult.CLICKED;
+    }
+
+    /** A declared coordinate rule shares the same production per-session action budget. */
+    boolean clickGuardedPosition(int x,int y,ClickSession session,LiveTarget guard) {
+        if(!guard.position(x,y))return false;
+        if(guard.productionPolicy&&!session.reserveProductionAction())return false;
+        return click(x,y,0,40);
     }
 
     /** Confirm parent identity again after fresh node validation. Geometry

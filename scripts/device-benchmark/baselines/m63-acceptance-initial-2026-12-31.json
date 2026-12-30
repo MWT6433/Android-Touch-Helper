@@ -1,0 +1,712 @@
+{
+  "scope": "isolated synthetic equal release-build G; no real app/battery claim",
+  "device": {
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36"
+  },
+  "orders": [
+    "G",
+    "G"
+  ],
+  "corrected": false,
+  "m51": false,
+  "backend_names": {
+    "G": "J-m63-guard-lab.apk"
+  },
+  "apks": {
+    "J-m63-guard-lab.apk": {
+      "sha256": "eb2417543bacdf2e268e259bff98c6bb0019f5950099b443955706b8cf4664d4",
+      "bytes": 2066198
+    },
+    "fixture-m63.apk": {
+      "sha256": "18ca188a9aae1b5c04b5d2bdfa51ba604fae632a6d11acce7647388e36948941",
+      "bytes": 16963
+    }
+  },
+  "runs": [
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8006,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1849942009,
+      "shown_ms": 1849942079,
+      "final_ms": 1849951693
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8006,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1849952894,
+      "shown_ms": 1849952963,
+      "final_ms": 1849962578
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 2,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1849963670,
+      "shown_ms": 1849963761,
+      "final_ms": 1849965420
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 409,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1849975024,
+      "shown_ms": 1849975082,
+      "final_ms": 1849977096,
+      "target_added_ms": 1849975082,
+      "target_latency_ms": 409,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1849975493,
+            "us": 13330,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1849975191,
+            "start_ms": 1849975177,
+            "us": 13836,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849975493,
+            "start_ms": 1849975478,
+            "us": 15148,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849975553,
+            "start_ms": 1849975550,
+            "us": 3639,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849975647,
+            "start_ms": 1849975645,
+            "us": 1861,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1849975543
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849975545
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849975643
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849975644
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 296,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1849978752,
+      "shown_ms": 1849978823,
+      "final_ms": 1849980724,
+      "target_added_ms": 1849978823,
+      "target_latency_ms": 296,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1849979121,
+            "us": 14618,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1849979121,
+            "start_ms": 1849978930,
+            "us": 191757,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 78
+          },
+          {
+            "route": "java",
+            "at_ms": 1849979180,
+            "start_ms": 1849979178,
+            "us": 1684,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849979285,
+            "start_ms": 1849979279,
+            "us": 5749,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1849979172
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849979173
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849979273
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849979274
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 2,
+      "scenario": "sticky",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8004,
+      "intended": 3,
+      "wrong": 0,
+      "created_ms": 1849981880,
+      "shown_ms": 1849981946,
+      "final_ms": 1849991556,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1849982135,
+            "us": 13015,
+            "gesture": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849982399,
+            "us": 6335,
+            "gesture": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849983434,
+            "us": 18688,
+            "gesture": 1
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1849982136,
+            "start_ms": 1849982120,
+            "us": 15544,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849982399,
+            "start_ms": 1849982385,
+            "us": 13896,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1849982704,
+            "start_ms": 1849982703,
+            "us": 596,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849983434,
+            "start_ms": 1849983415,
+            "us": 19504,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849984127,
+            "start_ms": 1849984125,
+            "us": 1877,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849984841,
+            "start_ms": 1849984837,
+            "us": 4194,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1849985536,
+            "start_ms": 1849985534,
+            "us": 1735,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1849982700
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849982700
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849983409
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849983410
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849984115
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849984115
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849984826
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849984826
+          },
+          {
+            "kind": "source",
+            "at_ms": 1849985521
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1849985522
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [],
+  "restored": true,
+  "removed": true,
+  "m63": true,
+  "activation": [
+    {
+      "backend": "G",
+      "round": 1,
+      "attempt": 1,
+      "result": "enabled"
+    }
+  ],
+  "watchdog_armed": true,
+  "summary": {
+    "G": {
+      "trials": 3,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 2,
+      "positive_total": 2,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 5,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 1,
+        "median": 409,
+        "min": 409,
+        "max": 409
+      },
+      "scenarios": {
+        "normal": {
+          "total": 1,
+          "skip": 1,
+          "successful_ms": {
+            "n": 1,
+            "median": 409,
+            "min": 409,
+            "max": 409
+          },
+          "target_ms": {
+            "n": 1,
+            "median": 409,
+            "min": 409,
+            "max": 409
+          },
+          "scans": 4,
+          "content_events": {
+            "source": 2,
+            "direct": 2,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "crowded": {
+          "total": 1,
+          "skip": 1,
+          "successful_ms": {
+            "n": 1,
+            "median": 296,
+            "min": 296,
+            "max": 296
+          },
+          "target_ms": {
+            "n": 1,
+            "median": 296,
+            "min": 296,
+            "max": 296
+          },
+          "scans": 3,
+          "content_events": {
+            "source": 2,
+            "direct": 2,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst_noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "decoy": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "disabled": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 0,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "sticky": {
+          "total": 1,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 7,
+          "content_events": {
+            "source": 5,
+            "direct": 5,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        }
+      },
+      "content_events": {
+        "source": 9,
+        "direct": 9,
+        "merged": 0,
+        "trailing": 0,
+        "refresh_miss": 0
+      },
+      "burst_target_latency_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scan_us": {
+        "java": {
+          "n": 14,
+          "median": 4971.5,
+          "min": 596,
+          "max": 191757
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  },
+  "failure_kind": "RuntimeError",
+  "failure_reason": "M6.3 sticky retry bound failed",
+  "watchdog_disarmed": true
+}

@@ -3,10 +3,11 @@
 param([Parameter(Mandatory=$true)][string]$JavaHome,
       [Parameter(Mandatory=$true)][string]$SdkRoot,
       [Parameter(Mandatory=$true)][string]$GradleCache,
-      [Parameter(Mandatory=$true)][string]$AndroidUserHome)
+      [Parameter(Mandatory=$true)][string]$AndroidUserHome,
+      [ValidatePattern("^m63(?:-[a-z0-9-]+)?$")][string]$OutputName="m63")
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$out=Join-Path $repo 'scripts/output/m63'
+$out=Join-Path $repo ('scripts/output/'+$OutputName)
 $key=Join-Path $repo 'scripts/output/m5/disposable-m5.jks'
 if(Test-Path -LiteralPath $out){throw 'Refusing to overwrite M6.3 outputs'}
 if(!(Test-Path -LiteralPath $key)){throw 'Disposable M5 key absent'}
