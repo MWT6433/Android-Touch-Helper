@@ -124,6 +124,17 @@ final class NativeBatchMatcher implements AutoCloseable {
         return result;
     }
 
+    synchronized byte[] session(byte[] data) {
+        if (handle == 0) throw new IllegalStateException("native unavailable");
+        return binding.session(handle, data);
+    }
+    boolean validIndex(int kind,int index) {
+        return index>=0 && (kind==0 ? index<widgets.size() && widgets.get(index)!=null
+                : index<keywords.size() && keywords.get(index)!=null && !keywords.get(index).isEmpty());
+    }
+    PackageWidgetDescription widget(int index) { return widgets.get(index); }
+    String keyword(int index) { return keywords.get(index); }
+
     byte[] encodeRules() {
         if (keywords.size() > MAX_RULES || widgets.size() > MAX_RULES) throw new IllegalArgumentException("too many rules");
         Writer w = new Writer(1);
@@ -213,7 +224,7 @@ final class NativeBatchMatcher implements AutoCloseable {
         }
     }
 
-    private static final class Writer {
+    static final class Writer {
         private final ByteArrayOutputStream out = new ByteArrayOutputStream(256);
         Writer(int kind) { integer(MAGIC); integer(ABI); integer(kind); }
         private void reserve(int size) {
@@ -223,6 +234,7 @@ final class NativeBatchMatcher implements AutoCloseable {
             reserve(4);
             out.write(n); out.write(n >>> 8); out.write(n >>> 16); out.write(n >>> 24);
         }
+        void longValue(long n) { if(n<0) throw new IllegalArgumentException("negative long"); integer((int)n); integer((int)(n>>>32)); }
         void bounds(int l, int t, int r, int b) { integer(l); integer(t); integer(r); integer(b); }
         void string(String s) {
             if (s == null) { integer(-1); return; }

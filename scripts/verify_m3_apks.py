@@ -36,13 +36,13 @@ def main():
                         align=[int(line.split()[-1],16) for line in segments.splitlines() if line.strip().startswith("LOAD ")]
                         assert align and min(align)>=16384
                         syms=subprocess.check_output([a.readelf,"--dyn-syms","--wide",str(dest)],text=True)
-                        for method in ("nativeAbi","nativeCreate","nativeEvaluate","nativeClose"):
+                        for method in ("nativeAbi","nativeCreate","nativeEvaluate","nativeClose","nativeSession"):
                             assert f"Java_com_zfdang_touchhelper_RustNativeBridge_{method}" in syms
                         detail.append({"abi":name.split("/")[1],"bytes":dest.stat().st_size,"sha256":sha(dest),"load_align_min":min(align),
                                        "storage":"stored" if z.getinfo(name).compress_type==zipfile.ZIP_STORED else "compressed"})
                     dex_present=False
                     if mode=="lab":
-                        # R8/native declarations must preserve the exact class and four JNI method names.
+                        # R8/native declarations must preserve the exact class and five JNI method names.
                         for name in z.namelist():
                             if not name.startswith("classes") or not name.endswith(".dex"):continue
                             dest=Path(tmp)/"classes.dex";dest.write_bytes(z.read(name))
@@ -52,7 +52,7 @@ def main():
                             marker="Lcom/zfdang/touchhelper/RustNativeBridge;"
                             for section in data.split("Class #"):
                                 if "Class descriptor" in section and marker in section.split("Access flags",1)[0]:
-                                    if all(f"'{method}'" in section for method in ("nativeAbi","nativeCreate","nativeEvaluate","nativeClose")):
+                                    if all(f"'{method}'" in section for method in ("nativeAbi","nativeCreate","nativeEvaluate","nativeClose","nativeSession")):
                                         dex_present=True;break
                             if dex_present:break
                         assert dex_present,"JNI class/methods not kept in APK"

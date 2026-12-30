@@ -9,6 +9,7 @@ final class RustNativeBridge {
         long create(byte[] rules);
         byte[] evaluate(long handle, byte[] batch);
         boolean close(long handle);
+        default byte[] session(long handle, byte[] command) { throw new UnsupportedOperationException("state API unavailable"); }
     }
 
     private static boolean attempted;
@@ -22,6 +23,7 @@ final class RustNativeBridge {
                     public int abi() { return nativeAbi(); }
                     public long create(byte[] rules) { return nativeCreate(rules); }
                     public byte[] evaluate(long handle, byte[] batch) { return nativeEvaluate(handle, batch); }
+                    public byte[] session(long handle, byte[] command) { return nativeSession(handle,command); }
                     public boolean close(long handle) { return nativeClose(handle); }
                 };
                 if (candidate.abi() == NativeBatchMatcher.ABI) instance = candidate;
@@ -35,5 +37,6 @@ final class RustNativeBridge {
     static native int nativeAbi();
     static native long nativeCreate(byte[] rules);
     static native byte[] nativeEvaluate(long handle, byte[] batch);
+    static native byte[] nativeSession(long handle, byte[] command);
     static native boolean nativeClose(long handle);
 }

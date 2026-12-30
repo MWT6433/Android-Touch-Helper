@@ -1,0 +1,68 @@
+[
+  {
+    "mode": "normal",
+    "apk": "debug.apk",
+    "bytes": 6799399,
+    "sha256": "e60f7252a92bfea4eb18ea4f1a9e76883db210665f0486387ee4822ab51ee5ee",
+    "native": [],
+    "dex_native_names_present": null,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "normal",
+    "apk": "release.apk",
+    "bytes": 2002607,
+    "sha256": "0a4f52403c45d162a32845febd9bb6d178e3b6fc942eb0ac775d01332dcf5048",
+    "native": [],
+    "dex_native_names_present": null,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "lab",
+    "apk": "debug.apk",
+    "bytes": 8037558,
+    "sha256": "58cc4d153452890e811da81050b6d84ea3880df3838dd5edd3d6a948d782b6a1",
+    "native": [
+      {
+        "abi": "arm64-v8a",
+        "bytes": 623672,
+        "sha256": "91a3740ddb4d61e324bd4c1069548f5f615d8d8b01e76232948bbbeaaabc3c53",
+        "load_align_min": 16384,
+        "storage": "stored"
+      },
+      {
+        "abi": "x86_64",
+        "bytes": 593536,
+        "sha256": "bed4c7e5b86a7cb1f1e3cae11263ec9e5c6d3b9cc3b8879023021f9df66de38f",
+        "load_align_min": 16384,
+        "storage": "stored"
+      }
+    ],
+    "dex_native_names_present": true,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "lab",
+    "apk": "release.apk",
+    "bytes": 3255850,
+    "sha256": "ee297a334fb52c3579efa09020b717c031f2c91aca85a76cf212a5c6dd5a07cf",
+    "native": [
+      {
+        "abi": "arm64-v8a",
+        "bytes": 623672,
+        "sha256": "91a3740ddb4d61e324bd4c1069548f5f615d8d8b01e76232948bbbeaaabc3c53",
+        "load_align_min": 16384,
+        "storage": "stored"
+      },
+      {
+        "abi": "x86_64",
+        "bytes": 593536,
+        "sha256": "bed4c7e5b86a7cb1f1e3cae11263ec9e5c6d3b9cc3b8879023021f9df66de38f",
+        "load_align_min": 16384,
+        "storage": "stored"
+      }
+    ],
+    "dex_native_names_present": true,
+    "zipalign_16k_pass": true
+  }
+]

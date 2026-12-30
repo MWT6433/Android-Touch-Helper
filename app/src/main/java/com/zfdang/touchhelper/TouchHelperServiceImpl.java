@@ -10,6 +10,8 @@ import android.content.pm.ResolveInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
+import java.util.concurrent.atomic.AtomicLong;
 import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -99,8 +101,13 @@ public class TouchHelperServiceImpl {
     private volatile Map<String, Set<PackageWidgetDescription>> mapPackageWidgets = Collections.emptyMap();
     private volatile Set<PackageWidgetDescription> setTargetedWidgets;
 
+    private final AtomicLong foregroundGeneration=new AtomicLong();
+    private volatile long sessionDeadline;
+    private void invalidateForeground() {
+        if(BuildConfig.RUST_ACTIVE_ENABLED) foregroundGeneration.incrementAndGet();
+    }
     private final ScanScheduler scanScheduler = new ScanScheduler(() -> taskExecutorService,
-            () -> receiverHandler, () -> skipAdRunning, this::iterateNodesToSkipAd, this::rescanActiveWindow);
+            () -> receiverHandler, () -> skipAdRunning, this::iterateNodesToSkipAd, this::rescanActiveWindow, foregroundGeneration::get);
 
     // try to click 5 times, first click after 300ms, and delayed for 500ms for future clicks
     private static final int PACKAGE_POSITION_CLICK_FIRST_DELAY = 300;
@@ -199,7 +206,9 @@ public class TouchHelperServiceImpl {
      * never shares a mutable collection with the settings screens.
      */
     private void refreshCustomizedRules() {
+        invalidateForeground();
         mapPackageWidgets = snapshotWidgets(mSetting.getPackageWidgets());
+        if(BuildConfig.RUST_ACTIVE_ENABLED) setTargetedWidgets=mapPackageWidgets.get(currentPackageName);
         Map<String, PackagePositionDescription> positions = mSetting.getPackagePositions();
         mapPackagePositions = positions == null ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new HashMap<>(positions));
@@ -237,12 +246,14 @@ public class TouchHelperServiceImpl {
         receiverHandler = new Handler(Looper.getMainLooper(), msg -> {
             switch (msg.what) {
                 case TouchHelperService.ACTION_REFRESH_KEYWORDS:
+                    invalidateForeground();
                     keyWordList = mSetting.getKeyWordList();
                     if (BuildConfig.DEBUG) {
                         Log.d(TAG, keyWordList.toString());
                     }
                     break;
                 case TouchHelperService.ACTION_REFRESH_PACKAGE:
+                    invalidateForeground();
                     setWhiteList = mSetting.getWhitelistPackages();
                     if (BuildConfig.DEBUG) {
                         Log.d(TAG, setWhiteList.toString());
@@ -333,6 +344,7 @@ public class TouchHelperServiceImpl {
         try {
             switch (eventType) {
                 case AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED:
+                    invalidateForeground();
                     String pkgName = tempPkgName.toString();
                     if(setIMEApps.contains(pkgName)) {
                         // IME might be temporarily started in the package, skip this event
@@ -404,7 +416,9 @@ public class TouchHelperServiceImpl {
                         skipAdByActivityPosition = false;
 
                         final PackagePositionDescription packagePositionDescription = mapPackagePositions.get(currentPackageName);
-                        if (packagePositionDescription != null) {
+                        if (packagePositionDescription != null && BuildConfig.RUST_ACTIVE_ENABLED) {
+                            scheduleGuardedPosition(packagePositionDescription);
+                        } else if (packagePositionDescription != null) {
                             ShowToastInIntentService("正在根据位置跳过广告...");
 
                             if (positionClickFuture != null) {
@@ -535,7 +549,46 @@ public class TouchHelperServiceImpl {
     int pendingScanCount() { return scanScheduler.pendingScanCount(); }
 
     void iterateNodesToSkipAd(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword) {
-        nodeScanner.scan(root, widgets, byKeyword);
+        iterateNodesToSkipAd(root,widgets,byKeyword,foregroundGeneration.get());
+    }
+    private void iterateNodesToSkipAd(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword,long epoch) {
+        if(!BuildConfig.RUST_ACTIVE_ENABLED){nodeScanner.scan(root,widgets,byKeyword,null);return;}
+        if(root==null)return;
+        LiveTarget guard;
+        boolean accepted=false;
+        try {
+            guard=liveTarget(root.getWindowId(),epoch);
+            accepted=guard.sameWindow(root)&&guard.foreground();
+        } finally {if(!accepted)AccessibilityNodes.recycle(root);}
+        if(accepted)nodeScanner.scan(root,widgets,byKeyword,guard);
+    }
+    private LiveTarget liveTarget(int window,long epoch) {
+        final ClickSession captured=session;
+        final String pkg=currentPackageName, activity=currentActivityName;
+        return new LiveTarget(service,pkg,activity,window,epoch,sessionDeadline,
+                ()->skipAdRunning && session==captured && foregroundGeneration.get()==epoch
+                && pkg!=null && pkg.equals(currentPackageName)
+                && pkg.equals("com.zfdang.touchhelper.m0fixture")
+                && java.util.Objects.equals(activity,currentActivityName)
+                && mSetting.isDisclosureAccepted() && keyguardManager!=null && powerManager!=null
+                && !keyguardManager.isKeyguardLocked() && powerManager.isInteractive()
+                && setPackages.contains(pkg) && !setWhiteList.contains(pkg) && !setIMEApps.contains(pkg));
+    }
+    // V1 coordinate-only rules are hazardous: in M4 only explicit activity-bound rules
+    // dispatch once and only if the captured foreground generation is still live.
+    private void scheduleGuardedPosition(PackagePositionDescription position) {
+        if(position.packageName==null||!position.packageName.equals(currentPackageName)
+                ||position.activityName==null||position.activityName.isEmpty()
+                ||!position.activityName.equals(currentActivityName))return;
+        AccessibilityNodeInfo root=rootOfActiveTargetWindow();
+        if(root==null)return;
+        LiveTarget guard;
+        try {guard=liveTarget(root.getWindowId(),foregroundGeneration.get());}
+        finally {AccessibilityNodes.recycle(root);}
+        if(positionClickFuture!=null)positionClickFuture.cancel(false);
+        positionClickFuture=taskExecutorService.schedule(()->{
+            if(guard.position(position.x,position.y))actionExecutor.click(position.x,position.y,0,40);
+        },PACKAGE_POSITION_CLICK_FIRST_DELAY,TimeUnit.MILLISECONDS);
     }
 
     AccessibilityNodeInfo findClickableAncestor(AccessibilityNodeInfo node, int maxLevels) {
@@ -621,7 +674,10 @@ public class TouchHelperServiceImpl {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "Start Skip-ad process");
         }
+        invalidateForeground();
+        if(BuildConfig.RUST_ACTIVE_ENABLED)nodeScanner.closeNative();
         session = new ClickSession();
+        if(BuildConfig.RUST_ACTIVE_ENABLED)sessionDeadline=SystemClock.uptimeMillis()+mSetting.getSkipAdDuration()*1000L;
         skipAdRunning = true;
         skipAdByActivityPosition = true;
         skipAdByActivityWidget = true;
@@ -649,7 +705,9 @@ public class TouchHelperServiceImpl {
      * stop the skip-ad process, without cancel scheduled task
      */
     private void stopSkipAdProcessInner() {
+        invalidateForeground();
         skipAdRunning = false;
+        if(BuildConfig.RUST_ACTIVE_ENABLED)nodeScanner.closeNative();
         skipAdByActivityPosition = false;
         skipAdByActivityWidget = false;
         skipAdByKeyword = false;
@@ -665,6 +723,7 @@ public class TouchHelperServiceImpl {
      * find all packages while launched. also triggered when receive package add / remove events
      */
     private void updatePackage() {
+        invalidateForeground();
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "updatePackage");
         }

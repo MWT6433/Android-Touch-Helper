@@ -28,6 +28,29 @@ final class NodeScanner {
     private final Supplier<ClickSession> sessionSupplier;
     private final Supplier<RuleEvaluator.KeywordMatcher> keywordSupplier;
     private final Supplier<List<String>> keywordSource;
+    private RustActiveScan active;
+    private ClickSession nativeFailed;
+    synchronized void closeNative() {
+        if(active!=null){active.close();active=null;}
+    }
+    private synchronized RustActiveScan active(ClickSession session,LiveTarget guard,Object ks,Object ws,
+                                                 List<String> keywords,Set<PackageWidgetDescription> widgets,boolean byKeyword) {
+        if(nativeFailed==session||!guard.current())return null;
+        if(active!=null&&active.matches(session,guard,ks,ws,byKeyword))return active;
+        closeNative();
+        try {
+            active=new RustActiveScan(session,guard,ks,ws,keywords,widgets,byKeyword,SelfPackageName);
+            return active;
+        } catch(RuntimeException|LinkageError e) {
+            nativeFailed=session;RustActiveScan.fallbacks.incrementAndGet();
+            return null;
+        }
+    }
+    private synchronized void nativeFailure(ClickSession s,RustActiveScan failed) {
+        nativeFailed=s;
+        if(active==failed)closeNative();
+    }
+
     NodeScanner(AccessibilityService service, RuleEvaluator ruleEvaluator, ActionExecutor actionExecutor,
                 BooleanSupplier running, Supplier<ClickSession> sessionSupplier,
                 Supplier<RuleEvaluator.KeywordMatcher> keywordSupplier, Supplier<List<String>> keywordSource) {
@@ -41,14 +64,40 @@ final class NodeScanner {
      * @param widgets   非空时按控件规则匹配
      * @param byKeyword 为 true 时按关键词匹配；两种方式共用同一次遍历
      */
-    void scan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword) {
+    void scan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword, LiveTarget guard) {
         if (root == null) return;
-        final RuleEvaluator.KeywordMatcher keywords = byKeyword ? keywordSupplier.get() : null;
+
         // the process this scan belongs to; all click bookkeeping goes to this object only
         final ClickSession session = sessionSupplier.get();
         if (session.widgetRulesDone) {
             widgets = null;
         }
+        final RuleEvaluator.KeywordMatcher keywords;
+        if(guard!=null) {
+            List<String> original=keywordSource.get();
+            Object originalWidgets=widgets;
+            List<String> safe=M4Rules.keywords(byKeyword?original:Collections.emptyList());
+            widgets=M4Rules.widgets(widgets,guard.pkg,guard.activity);
+            if(widgets.isEmpty())widgets=null;
+            keywords=byKeyword?ruleEvaluator.compileKeywords(safe):null;
+            RustActiveScan nativeScan=active(session,guard,original,originalWidgets,safe,widgets,byKeyword);
+            if(nativeScan!=null) {
+                // On failure, never replay an already-issued action in the same traversal.
+                // A subsequent fresh traversal falls back to the guarded Java implementation.
+                RustActiveScan.ScanResult result=nativeScan.scan(root,guard,actionExecutor);
+                if(result!=RustActiveScan.ScanResult.COMPLETE) {
+                    nativeFailure(session,nativeScan);
+                    if(result==RustActiveScan.ScanResult.FAILED_BEFORE_ACTION&&guard.foreground()) {
+                        AccessibilityNodeInfo fresh=service.getRootInActiveWindow();
+                        if(fresh!=null) {
+                            if(guard.sameWindow(fresh))scan(fresh,widgets,byKeyword,guard);
+                            else AccessibilityNodes.recycle(fresh);
+                        }
+                    }
+                }
+                return;
+            }
+        } else keywords=byKeyword?keywordSupplier.get():null;
         // The ordinary build never opens a native handle or extracts an extra snapshot.
         // Opt-in M3 is shadow-only; every decision and action below remains Java-owned.
         final RustShadowScan shadow = BuildConfig.RUST_SHADOW_ENABLED
@@ -64,12 +113,13 @@ final class NodeScanner {
         boolean handled = false;
         int visited = 0;
         try {
-            while (running.getAsBoolean() && sessionSupplier.get() == session) {
+            while (running.getAsBoolean() && sessionSupplier.get() == session && (guard==null||guard.current())) {
                 AccessibilityNodeInfo node = queue.poll();
                 if (node == null) break;
+                if(guard!=null&&visited>=2048){AccessibilityNodes.recycle(node);handled=true;break;}
                 visited++;
                 if (shadow != null) shadow.record(node);
-                if (widgets != null && skipAdByTargetedWidget(node, widgets, bounds, session)) {
+                if (widgets != null && skipAdByTargetedWidget(node, widgets, bounds, session,guard)) {
                     handled = true;
                     AccessibilityNodes.recycle(node);
                     break;
@@ -78,7 +128,7 @@ final class NodeScanner {
                 if (keywords != null && keywordCandidate == null
                         && (matchesKeyword(node, keywords, session) || matchesCompositeKeyword(node, keywords, session))) {
                     if (widgets == null) {
-                        clickKeywordNode(node, keywords, session);
+                        clickKeywordNode(node, keywords, session,guard);
                         handled = true;
                         AccessibilityNodes.recycle(node);
                         break;
@@ -88,6 +138,7 @@ final class NodeScanner {
                 }
                 final int childCount = node.getChildCount();
                 for (int n = 0; n < childCount; n++) {
+                    if(guard!=null&&queue.size()>=2048){handled=true;break;}
                     AccessibilityNodeInfo child = node.getChild(n);
                     if (child != null) {
                         queue.add(child);
@@ -96,9 +147,10 @@ final class NodeScanner {
                 if (!isCandidate) {
                     AccessibilityNodes.recycle(node);
                 }
+                if(guard!=null&&handled)break;
             }
             if (!handled && keywordCandidate != null && running.getAsBoolean() && sessionSupplier.get() == session) {
-                clickKeywordNode(keywordCandidate, keywords, session);
+                clickKeywordNode(keywordCandidate, keywords, session,guard);
             }
         } finally {
             AccessibilityNodes.recycle(keywordCandidate);
@@ -193,13 +245,13 @@ final class NodeScanner {
     /**
      * 点击包含关键字的控件
      */
-    private void clickKeywordNode(AccessibilityNodeInfo node, final RuleEvaluator.KeywordMatcher keywords, ClickSession session) {
+    private void clickKeywordNode(AccessibilityNodeInfo node, final RuleEvaluator.KeywordMatcher keywords, ClickSession session,LiveTarget guard) {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, Utilities.describeAccessibilityNode(node));
         }
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
-        actionExecutor.clickNode(node, bounds, false, "正在根据关键字跳过广告...", session, refreshed -> {
+        ActionExecutor.Recheck recheck=refreshed -> {
             CharSequence text = refreshed.getText();
             CharSequence description = refreshed.getContentDescription();
             if (keywords.findKeyword(text == null ? null : text.toString(),
@@ -208,6 +260,8 @@ final class NodeScanner {
             }
             int childCount = refreshed.getChildCount();
             if (childCount >= 2 && childCount <= 5) {
+                Rect freshBounds=new Rect();refreshed.getBoundsInScreen(freshBounds);
+                if(guard!=null&&!RustActiveScan.compositeBounds(freshBounds,guard))return false;
                 List<CharSequence> childTexts = new ArrayList<>(childCount);
                 for (int i = 0; i < childCount; i++) {
                     AccessibilityNodeInfo child = refreshed.getChild(i);
@@ -227,13 +281,15 @@ final class NodeScanner {
                 return keywords.findCompositeKeyword(childTexts, SelfPackageName) != null;
             }
             return false;
-        });
+        };
+        if(guard==null) actionExecutor.clickNode(node,bounds,false,"正在根据关键字跳过广告...",session,recheck);
+        else actionExecutor.clickGuarded(node,false,"Keyword M4 fallback",session,recheck,guard);
     }
 
     /**
      * 查找并点击由 ActivityWidgetDescription 定义的控件
      */
-    private boolean skipAdByTargetedWidget(AccessibilityNodeInfo node, Set<PackageWidgetDescription> set, Rect bounds, ClickSession session) {
+    private boolean skipAdByTargetedWidget(AccessibilityNodeInfo node, Set<PackageWidgetDescription> set, Rect bounds, ClickSession session,LiveTarget guard) {
         node.getBoundsInScreen(bounds);
         CharSequence cId = node.getViewIdResourceName();
         CharSequence cDescribe = node.getContentDescription();
@@ -251,7 +307,7 @@ final class NodeScanner {
             Log.d(TAG, "Find skip-ad by Widget " + e.toString());
         }
         final PackageWidgetDescription rule = e;
-        ClickResult result = actionExecutor.clickNode(node, bounds, e.onlyClick, "正在根据控件跳过广告...", session, refreshed -> {
+        ActionExecutor.Recheck recheck=refreshed -> {
             Rect r = new Rect();
             refreshed.getBoundsInScreen(r);
             CharSequence id = refreshed.getViewIdResourceName();
@@ -260,7 +316,10 @@ final class NodeScanner {
             return ruleEvaluator.findWidget(r.left, r.top, r.right, r.bottom,
                     id == null ? null : id.toString(), desc == null ? null : desc.toString(),
                     text == null ? null : text.toString(), Collections.singleton(rule)) != null;
-        });
+        };
+        ClickResult result=guard==null
+                ? actionExecutor.clickNode(node,bounds,e.onlyClick,"正在根据控件跳过广告...",session,recheck)
+                : actionExecutor.clickGuarded(node,e.onlyClick,"Widget M4 fallback",session,recheck,guard);
         if (result == ClickResult.NONE) {
             // already handled in this process (or not clickable right now), keep looking
             return false;

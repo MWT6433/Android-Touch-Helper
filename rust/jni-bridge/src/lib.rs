@@ -7,6 +7,12 @@ use jni::{
     JNIEnv,
 };
 use protocol::{CompiledRules, ABI, MAX_BYTES};
+use touchhelper_core::session::Engine;
+
+struct Entry {
+    rules: CompiledRules,
+    engine: Mutex<Engine>,
+}
 use std::{
     collections::HashMap,
     panic::{catch_unwind, AssertUnwindSafe},
@@ -18,7 +24,7 @@ const MAX_HANDLES: usize = 32;
 
 struct Registry {
     next: i64,
-    rules: HashMap<i64, Arc<CompiledRules>>,
+    rules: HashMap<i64, Arc<Entry>>,
 }
 
 impl Default for Registry {
@@ -37,7 +43,13 @@ impl Registry {
         }
         let id = self.next;
         self.next = self.next.checked_add(1)?;
-        self.rules.insert(id, Arc::new(rules));
+        self.rules.insert(
+            id,
+            Arc::new(Entry {
+                rules,
+                engine: Mutex::new(Engine::default()),
+            }),
+        );
         Some(id)
     }
 }
@@ -96,7 +108,24 @@ pub extern "system" fn Java_com_zfdang_touchhelper_RustNativeBridge_nativeEvalua
     guarded(ptr::null_mut(), || {
         let rules = registry().lock().ok()?.rules.get(&handle)?.clone();
         let input = input(&env, &bytes)?;
-        let reply = protocol::evaluate(&rules, &input).ok()?;
+        let reply = protocol::evaluate(&rules.rules, &input).ok()?;
+        Some(env.byte_array_from_slice(&reply).ok()?.into_raw())
+    })
+}
+
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "system" fn Java_com_zfdang_touchhelper_RustNativeBridge_nativeSession(
+    env: JNIEnv<'_>,
+    _: JClass<'_>,
+    handle: jlong,
+    bytes: JByteArray<'_>,
+) -> jbyteArray {
+    guarded(ptr::null_mut(), || {
+        let entry = registry().lock().ok()?.rules.get(&handle)?.clone();
+        let input = input(&env, &bytes)?;
+        let mut engine = entry.engine.lock().ok()?;
+        let reply = protocol::session(&entry.rules, &mut engine, &input).ok()?;
         Some(env.byte_array_from_slice(&reply).ok()?.into_raw())
     })
 }
@@ -143,7 +172,7 @@ mod tests {
             .into_iter()
             .flat_map(i32::to_le_bytes)
             .collect();
-        assert!(protocol::evaluate(&in_flight, &batch).is_ok());
+        assert!(protocol::evaluate(&in_flight.rules, &batch).is_ok());
     }
     #[test]
     fn catches_panic_and_uses_fallback() {

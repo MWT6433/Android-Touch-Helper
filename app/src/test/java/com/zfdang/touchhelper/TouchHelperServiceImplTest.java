@@ -1152,5 +1152,70 @@ public class TouchHelperServiceImplTest {
         assertFalse("composite traversal leaked AccessibilityNodeInfo instances",
                 ShadowAccessibilityNodeInfo.areThereUnrecycledNodes(true));
     }
-}
 
+    private AccessibilityNodeInfo guardedNode(String pkg,int window,Rect bounds,AtomicInteger clicks) {
+        AccessibilityNodeInfo n=node(pkg,"android.widget.Button","Skip",pkg+":id/skip",bounds,clicks);
+        n.setEnabled(true);
+        android.view.accessibility.AccessibilityWindowInfo w=android.view.accessibility.AccessibilityWindowInfo.obtain();
+        shadowOf(w).setId(window);
+        shadowOf(n).setAccessibilityWindowInfo(w);
+        shadowOf(n).setRefreshReturnValue(true);
+        return n;
+    }
+
+    @Test public void m4LiveTargetRefusesOldWindowWrongPackageAndDisabledNode() {
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo valid=guardedNode(AD_PKG,17,new Rect(10,10,100,80),clicks);
+        service.activeRoot=valid;
+        java.util.concurrent.atomic.AtomicBoolean current=new java.util.concurrent.atomic.AtomicBoolean(true);
+        long now=android.os.SystemClock.uptimeMillis();
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,17,1,now+10000,current::get);
+        ActionExecutor executor=new ActionExecutor(service,p->true,s->{});
+        ActionExecutor.ClickSession session=new ActionExecutor.ClickSession();
+        assertTrue(guard.validate(valid,n->true));
+        assertEquals(ActionExecutor.ClickResult.CLICKED,executor.clickGuarded(valid,false,"test",session,n->true,guard));
+        assertEquals(1,clicks.get());
+        ShadowSystemClock.advanceBy(Duration.ofMillis(600));
+        service.activeRoot=guardedNode(AD_PKG,18,new Rect(10,10,100,80),null);
+        assertEquals(ActionExecutor.ClickResult.NONE,executor.clickGuarded(valid,true,"test",session,n->true,guard));
+        service.activeRoot=guardedNode("other.app",17,new Rect(10,10,100,80),null);
+        assertFalse(guard.validate(valid,n->true));
+        service.activeRoot=valid;
+        valid.setEnabled(false);
+        assertFalse(guard.validate(valid,n->true));
+        valid.setEnabled(true);
+        assertFalse(guard.validate(valid,n->false));
+        current.set(false);
+        assertFalse(guard.validate(valid,n->true));
+        assertEquals(0,gestures());
+    }
+
+    @Test public void m4LiveTargetRejectsInvalidBoundsAndExpiredSession() {
+        AccessibilityNodeInfo node=guardedNode(AD_PKG,19,new Rect(-1,10,100,80),new AtomicInteger());
+        service.activeRoot=node;
+        long now=android.os.SystemClock.uptimeMillis();
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,19,1,now+100,()->true);
+        assertFalse(guard.validate(node,n->true));
+        node.setBoundsInScreen(new Rect(10,10,100,80));
+        assertTrue(guard.validate(node,n->true));
+        ShadowSystemClock.advanceBy(Duration.ofMillis(100));
+        assertFalse(guard.validate(node,n->true));
+        assertFalse(guard.position(15,15));
+    }
+
+    @Test public void m4RotationInvalidatesTargetBeforeDispatch() {
+        AccessibilityNodeInfo n=guardedNode(AD_PKG,22,new Rect(10,10,100,80),null);
+        service.activeRoot=n;
+        long now=android.os.SystemClock.uptimeMillis();
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,22,1,now+1000,()->true);
+        assertTrue(guard.validate(n,x->true));
+        android.view.Display display=((android.view.WindowManager)service.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+        int prior=display.getRotation();
+        try {
+            shadowOf(display).setRotation((prior+1)%4);
+            assertFalse(guard.validate(n,x->true));
+            assertFalse(guard.position(50,50));
+        } finally {shadowOf(display).setRotation(prior);}
+    }
+
+}

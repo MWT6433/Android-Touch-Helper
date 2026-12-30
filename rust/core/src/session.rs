@@ -442,6 +442,17 @@ impl Engine {
         })
     }
 
+    /// Discard unfinished traversal while retaining the per-session retry ledger.
+    /// A confirmed action must first report its result or cancel the session.
+    pub fn abandon_scan(&mut self, context: &Context, now: u64) -> Result<(), Error> {
+        self.check(context, now)?;
+        if self.phase != Phase::Scanning {
+            return Err(Error::InvalidState);
+        }
+        self.reset_scan();
+        Ok(())
+    }
+
     pub fn cancel(&mut self, context: &Context, now: u64) -> Result<(), Error> {
         self.check(context, now)?;
         self.reset_scan();

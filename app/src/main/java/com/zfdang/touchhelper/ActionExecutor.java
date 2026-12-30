@@ -180,6 +180,50 @@ final class ActionExecutor {
         return attempt.attempts >= MAX_CLICK_ATTEMPTS ? ClickResult.FINAL : ClickResult.CLICKED;
     }
 
+    /** M4 only: fresh target validation for every attempted action; never blindly click.
+     * Java ledger is retained as a second hard cap, also across a native failure/window change.
+     */
+    ClickResult clickGuarded(AccessibilityNodeInfo node, boolean gestureOnly, String toast,
+                             ClickSession session, Recheck rule, LiveTarget guard) {
+        if (!guard.validate(node,rule)) return ClickResult.NONE;
+        String key=clickKey(node);
+        if (!canClick(key,session)) return ClickResult.NONE;
+        ClickAttempt attempt=session.clickedWidgets.get(key);
+        int done=attempt==null ? 0 : attempt.attempts;
+        long priorTime=attempt==null?0:attempt.lastUptime;
+        // Reserve before invoking Android: an exception might occur after a real action
+        // was accepted. Never replay it as though nothing happened.
+        AccessibilityNodeInfo target=node;
+        boolean gesture=gestureOnly||done>0;
+        if(!gesture&&!node.isClickable()) {
+            AccessibilityNodeInfo parent=findClickableAncestor(node,5);
+            if(parent!=null)target=parent;
+        }
+        try {
+            if(!guard.validate(node,rule)||!key.equals(clickKey(node)))return ClickResult.NONE;
+            if(target!=node) {
+                Rect childBounds=new Rect(),parentBounds=new Rect();
+                if(!guard.validate(target,null))return ClickResult.NONE;
+                node.getBoundsInScreen(childBounds);target.getBoundsInScreen(parentBounds);
+                if(!parentBounds.contains(childBounds))return ClickResult.NONE;
+            }
+            Rect r=new Rect();node.getBoundsInScreen(r);
+            if(gesture?!guard.position(r.centerX(),r.centerY()):!guard.foreground())return ClickResult.NONE;
+            if(attempt==null){attempt=new ClickAttempt();session.clickedWidgets.put(key,attempt);}
+            attempt.attempts=done+1;attempt.lastUptime=SystemClock.uptimeMillis();
+            if(gesture) {
+                if(!click(r.centerX(),r.centerY(),0,20)) {
+                    // Explicit rejection is known not to dispatch. Keep earlier attempt intact.
+                    attempt.attempts=done;attempt.lastUptime=priorTime;
+                    if(done==0)session.clickedWidgets.remove(key);
+                    return ClickResult.NONE;
+                }
+            } else target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        } finally {if(target!=node)AccessibilityNodes.recycle(target);}
+        toastSink.accept(toast);
+        return attempt.attempts>=MAX_CLICK_ATTEMPTS ? ClickResult.FINAL : ClickResult.CLICKED;
+    }
+
     /**
      * Touch gesture at the centre of the widget. The node may be a snapshot taken before an
      * earlier click closed the ad, so it is refreshed first and the gesture is only dispatched

@@ -1,5 +1,8 @@
 //! Bounded, versioned binary protocol. No platform objects, handles, pointers or JNI here.
 use touchhelper_core::matcher::{Bounds, KeywordProfile, Keywords, WidgetRule, Widgets};
+use touchhelper_core::session::{
+    Batch, ClickKey, Context, Engine, Match, Mode, Node, Outcome, ResultKind, Rules,
+};
 
 pub const ABI: i32 = 2;
 pub const MAX_BYTES: usize = 1024 * 1024;
@@ -52,6 +55,15 @@ impl<'a> Reader<'a> {
         ))
     }
 
+    fn long(&mut self) -> Result<u64> {
+        let v = u64::from_le_bytes(self.take(8)?.try_into().map_err(|_| WireError::Invalid)?);
+        if v > i64::MAX as u64 {
+            Err(WireError::Invalid)
+        } else {
+            Ok(v)
+        }
+    }
+
     fn count(&mut self, max: usize) -> Result<usize> {
         let n = usize::try_from(self.int()?).map_err(|_| WireError::Invalid)?;
         if n > max {
@@ -101,8 +113,7 @@ impl<'a> Reader<'a> {
 }
 
 pub struct CompiledRules {
-    keywords: Keywords,
-    widgets: Widgets,
+    rules: Rules,
     excluded: Option<String>,
 }
 
@@ -153,8 +164,13 @@ pub fn compile(bytes: &[u8]) -> Result<CompiledRules> {
     }
     r.finish()?;
     Ok(CompiledRules {
-        keywords: Keywords::compile_profile(&keywords, profile),
-        widgets: Widgets::compile(widgets),
+        rules: Rules {
+            version: 1,
+            keywords: Keywords::compile_profile(&keywords, profile),
+            widgets: Widgets::compile(widgets),
+            by_keyword: true,
+            by_widget: true,
+        },
         excluded,
     })
 }
@@ -186,22 +202,198 @@ pub fn evaluate(rules: &CompiledRules, bytes: &[u8]) -> Result<Vec<u8>> {
         let excluded = rules.excluded.as_deref();
         put_int(
             &mut out,
-            index(rules.widgets.find(bounds, id, description, text)),
+            index(rules.rules.widgets.find(bounds, id, description, text)),
         );
         put_int(
             &mut out,
-            index(rules.keywords.find(text, description, excluded)),
+            index(rules.rules.keywords.find(text, description, excluded)),
         );
         put_int(
             &mut out,
             index(
                 rules
+                    .rules
                     .keywords
                     .find_composite(&children[..children_count], excluded),
             ),
         );
     }
     r.finish()?;
+    Ok(out)
+}
+
+// M4 is an additive ABI2 operation, independent of the M3 matcher wire messages.
+fn put_long(out: &mut Vec<u8>, value: u64) {
+    out.extend(value.to_le_bytes());
+}
+
+pub fn session(rules: &CompiledRules, engine: &mut Engine, bytes: &[u8]) -> Result<Vec<u8>> {
+    let mut r = Reader::new(bytes, 4)?;
+    let op = r.int()?;
+    let context = Context {
+        session: r.long()?,
+        package: r
+            .string()?
+            .filter(|p| !p.is_empty())
+            .ok_or(WireError::Invalid)?
+            .to_owned(),
+        window: r.int()?,
+        foreground_generation: r.long()?,
+        rule_version: r.long()?,
+    };
+    let now = r.long()?;
+    if context.session == 0 || context.window < 0 || context.rule_version != rules.rules.version {
+        return Err(WireError::Invalid);
+    }
+    let mut out = Vec::new();
+    for n in [MAGIC as i32, ABI, 5, op] {
+        put_int(&mut out, n);
+    }
+    let state_error = |_| WireError::Invalid;
+    match op {
+        1 => {
+            let deadline = r.long()?;
+            r.finish()?;
+            engine.begin(context, now, deadline).map_err(state_error)?;
+        }
+        2 => {
+            let batch = r.long()?;
+            let last = r.flag()?;
+            let width = u32::try_from(r.int()?).map_err(|_| WireError::Invalid)?;
+            let height = u32::try_from(r.int()?).map_err(|_| WireError::Invalid)?;
+            if width == 0 || height == 0 {
+                return Err(WireError::Invalid);
+            }
+            let count = r.count(MAX_NODES)?;
+            struct Record<'a> {
+                id: u64,
+                key: ClickKey,
+                text: Option<&'a str>,
+                desc: Option<&'a str>,
+                children: Vec<Option<&'a str>>,
+                child_count: u32,
+                eligible: bool,
+            }
+            let mut records = Vec::with_capacity(count);
+            for _ in 0..count {
+                let id = r.long()?;
+                let key = ClickKey {
+                    class: r.string()?.unwrap_or_default().to_owned(),
+                    view_id: r.string()?.map(str::to_owned),
+                    bounds: r.bounds()?,
+                };
+                let text = r.string()?;
+                let desc = r.string()?;
+                let child_count = u32::try_from(r.int()?).map_err(|_| WireError::Invalid)?;
+                let n = r.count(MAX_CHILDREN)?;
+                if n as u32 > child_count || id == 0 {
+                    return Err(WireError::Invalid);
+                }
+                let mut children = Vec::with_capacity(n);
+                for _ in 0..n {
+                    children.push(r.string()?);
+                }
+                let eligible = r.flag()?;
+                records.push(Record {
+                    id,
+                    key,
+                    text,
+                    desc,
+                    children,
+                    child_count,
+                    eligible,
+                });
+            }
+            r.finish()?;
+            let nodes: Vec<Node<'_>> = records
+                .iter()
+                .map(|n| Node {
+                    id: n.id,
+                    key: &n.key,
+                    text: n.text,
+                    description: n.desc,
+                    child_count: n.child_count,
+                    child_labels: &n.children,
+                    eligible: n.eligible,
+                })
+                .collect();
+            let decision = engine
+                .evaluate_batch(
+                    &context,
+                    now,
+                    &rules.rules,
+                    batch,
+                    Batch {
+                        nodes: &nodes,
+                        last,
+                        screen_width: width,
+                        screen_height: height,
+                        excluded: rules.excluded.as_deref(),
+                    },
+                )
+                .map_err(state_error)?;
+            put_int(&mut out, decision.consumed as i32);
+            put_int(&mut out, i32::from(decision.candidate.is_some()));
+            if let Some(c) = decision.candidate {
+                put_long(&mut out, c.ticket);
+                put_long(&mut out, c.node.batch);
+                put_long(&mut out, c.node.node);
+                let (kind, index) = match c.matched {
+                    Match::Widget(i) => (0, i),
+                    Match::Keyword(i) => (1, i),
+                    Match::Composite(i) => (2, i),
+                };
+                put_int(&mut out, kind);
+                put_int(&mut out, index as i32);
+                put_int(&mut out, if c.mode == Mode::GestureOnly { 1 } else { 0 });
+            }
+        }
+        3 => {
+            let ticket = r.long()?;
+            r.finish()?;
+            let mode = engine.confirm(&context, now, ticket).map_err(state_error)?;
+            put_int(&mut out, if mode == Mode::GestureOnly { 1 } else { 0 });
+        }
+        4 => {
+            let ticket = r.long()?;
+            let issued = r.flag()?;
+            r.finish()?;
+            let result = engine
+                .report(
+                    &context,
+                    now,
+                    ticket,
+                    if issued {
+                        Outcome::Issued
+                    } else {
+                        Outcome::Refused
+                    },
+                )
+                .map_err(state_error)?;
+            put_int(
+                &mut out,
+                match result {
+                    ResultKind::NotIssued => 0,
+                    ResultKind::Issued => 1,
+                    ResultKind::Final => 2,
+                },
+            );
+        }
+        5 => {
+            let ticket = r.long()?;
+            r.finish()?;
+            engine.reject(&context, now, ticket).map_err(state_error)?;
+        }
+        6 => {
+            r.finish()?;
+            engine.abandon_scan(&context, now).map_err(state_error)?;
+        }
+        7 => {
+            r.finish()?;
+            engine.cancel(&context, now).map_err(state_error)?;
+        }
+        _ => return Err(WireError::Invalid),
+    }
     Ok(out)
 }
 
@@ -299,5 +491,45 @@ mod tests {
             let _ = compile(&data);
             let _ = evaluate(&rules, &data);
         }
+    }
+
+    fn state_command(op: i32, now: u64, generation: u64) -> Vec<u8> {
+        let mut bytes = ints(&[MAGIC as i32, ABI, 4, op]);
+        put_long(&mut bytes, 1);
+        string(&mut bytes, Some("test.app"));
+        put_int(&mut bytes, 3);
+        put_long(&mut bytes, generation);
+        put_long(&mut bytes, 1);
+        put_long(&mut bytes, now);
+        bytes
+    }
+
+    #[test]
+    fn malformed_state_packets_do_not_start_or_advance_state() {
+        let rules = compile(&empty_rules()).unwrap();
+        let mut engine = Engine::default();
+        let mut begin = state_command(1, 1, 2);
+        put_long(&mut begin, 1000);
+        for end in 0..begin.len() {
+            assert!(session(&rules, &mut engine, &begin[..end]).is_err());
+        }
+        let mut trailing = begin.clone();
+        trailing.push(0);
+        assert!(session(&rules, &mut engine, &trailing).is_err());
+        assert_eq!(engine.phase(), touchhelper_core::session::Phase::Idle);
+        assert!(session(&rules, &mut engine, &begin).is_ok());
+        let mut batch = state_command(2, 2, 2);
+        put_long(&mut batch, 1);
+        batch.extend(ints(&[1, 1080, 2400, 0]));
+        let mut bad = batch.clone();
+        bad.push(0);
+        assert!(session(&rules, &mut engine, &bad).is_err());
+        assert!(session(&rules, &mut engine, &batch).is_ok());
+        let mut stale = state_command(7, 3, 3);
+        assert!(session(&rules, &mut engine, &stale).is_err());
+        stale = state_command(7, 3, 2);
+        assert!(session(&rules, &mut engine, &stale).is_ok());
+        assert_eq!(engine.phase(), touchhelper_core::session::Phase::Cancelled);
+        assert!(session(&rules, &mut engine, &batch).is_err());
     }
 }

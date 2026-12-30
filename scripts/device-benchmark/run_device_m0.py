@@ -113,6 +113,10 @@ def main():
             for scenario,count in [("normal",12),("composite",5),("sticky",2),("decoy",2),("noad",3),("transition",4)]:
                 for index in range(args.smoke_attempts if scenario=="normal" else 0,count):
                     trial("on",scenario,index)
+        # M4-only numeric action markers, restricted to the isolated process.
+        if re.fullmatch(r"\d+",test_pid):
+            native_logs=adb("logcat","-d","--pid",test_pid,"-v","brief","-s","RustActiveScan:I","*:S")
+            report["native_issued"]=len(re.findall(r"issued native candidate kind=[012] mode=[01]",native_logs))
         # Read only the test process's PSS, after all fixture trials.
         adb("shell","input","keyevent","KEYCODE_HOME")
         adb("shell","am","force-stop",FIXTURE)

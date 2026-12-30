@@ -10,20 +10,22 @@ import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import java.util.function.LongSupplier;
 
 /** Queue ownership, deduplication, backpressure, and limited rescans. No rule or click decisions. */
 final class ScanScheduler {
     private static final String TAG = "TouchHelperServiceImpl";
-    interface Traversal { void scan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword); }
+    interface Traversal { void scan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword, long generation); }
     private final Supplier<ScheduledExecutorService> executorSupplier;
     private final Supplier<Handler> handlerSupplier;
     private final BooleanSupplier running;
     private final Traversal traversal;
     private final Runnable rescan;
+    private final LongSupplier generation;
     ScanScheduler(Supplier<ScheduledExecutorService> executorSupplier, Supplier<Handler> handlerSupplier,
-                  BooleanSupplier running, Traversal traversal, Runnable rescan) {
+                  BooleanSupplier running, Traversal traversal, Runnable rescan, LongSupplier generation) {
         this.executorSupplier=executorSupplier; this.handlerSupplier=handlerSupplier;
-        this.running=running; this.traversal=traversal; this.rescan=rescan;
+        this.running=running; this.traversal=traversal; this.rescan=rescan; this.generation=generation;
     }
     // back-pressure for node-tree traversals, see scheduleTraversal()
     static final int MAX_PENDING_TRAVERSALS = 3;
@@ -45,12 +47,14 @@ final class ScanScheduler {
         boolean byKeyword;
         /** window-state scans are never evicted by later content-changed events */
         boolean sticky;
+        long generation;
 
-        PendingScan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword, boolean sticky) {
+        PendingScan(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword, boolean sticky, long generation) {
             this.root = root;
             this.widgets = widgets;
             this.byKeyword = byKeyword;
             this.sticky = sticky;
+            this.generation=generation;
         }
     }
 
@@ -84,6 +88,7 @@ final class ScanScheduler {
             return;
         }
         final boolean startDrain;
+        final long epoch=generation.getAsLong();
         synchronized (scanLock) {
             for (PendingScan queued : pendingScans) {
                 // AccessibilityNodeInfo.equals() compares the source view id and window id
@@ -97,13 +102,14 @@ final class ScanScheduler {
                     queued.widgets = widgets;
                     queued.byKeyword = byKeyword;
                     queued.sticky |= mustRun;
+                    queued.generation=epoch;
                     return;
                 }
             }
             if (!mustRun && pendingScans.size() >= MAX_PENDING_TRAVERSALS) {
                 evictOldestContentScanLocked();
             }
-            pendingScans.addLast(new PendingScan(root, widgets, byKeyword, mustRun));
+            pendingScans.addLast(new PendingScan(root, widgets, byKeyword, mustRun, epoch));
             startDrain = !drainScheduled;
             drainScheduled = true;
         }
@@ -152,7 +158,8 @@ final class ScanScheduler {
             }
         }
         try {
-            traversal.scan(scan.root, scan.widgets, scan.byKeyword);
+            if(scan.generation==generation.getAsLong()) traversal.scan(scan.root, scan.widgets, scan.byKeyword,scan.generation);
+            else AccessibilityNodes.recycle(scan.root);
         } catch (Throwable e) {
             Log.e(TAG, Utilities.getTraceStackInString(e));
         }
