@@ -30,3 +30,12 @@
 - fixture-m63.apk, 16963 bytes, SHA256 18CA188A9AAE1B5C04B5D2BDFA51BA604FAE632A6D11ACCE7647388E36948941
 - J-m63-formal-candidate.apk, 2007431 bytes, SHA256 18D2615C2FB179E8B293CC0C9C7762053A46304D14B2D6C164F03A8ADC9A9800
 - J-m63-guard-lab.apk, 2066198 bytes, SHA256 17B11EE41C3E1FC890B39B34138D645EF20B47FEAEC6AF61331EEE77154D9B43
+
+## 修复后真机复测：通过（2026-12-31）
+
+候选 87db66e，SM-S9180，同一 fixture、两轮 G、三个 OFF 对照。完整证据：scripts/device-benchmark/baselines/m63-acceptance-retry-2026-12-31.json。
+
+- 23/23 验收；G 20 项中 8/8 有广告正常跳过、10/10 无目标或误导/禁用/快速切换用例无点击、2/2 sticky 恰好各两次动作。OFF 3/3 无动作。所有用例误点和缺失均为 0。
+- Sticky 两轮动作间隔 657/658ms；实际两个点击标记，均无第三次。全程 12 次 Java 标记，Rust/fallback 均 0。两轮正常首广告延迟 170/178ms，burst 目标 92/96ms，仅为合成用例样本，不作真实性能或功耗结论。
+- 两轮服务注册均首次启用成功，runner exit=0，completed/restored/removed/watchdog_disarmed=true；独立核验正式包仍在、原服务开启、其余三个服务保留、实验包和 fixture 已卸载、watchdog 0、一次性任务不存在、runner 0。未安装正式候选。
+- M6.3 隔离安全验收完成。仍需 M6.4 的旧规则兼容性、配置导入导出、升级/回滚验证；当前候选不代表已经通过真实第三方 APP/长期使用测试，也不直接开启默认生产模式。
