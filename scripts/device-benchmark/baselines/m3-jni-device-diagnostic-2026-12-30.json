@@ -1,0 +1,83 @@
+{
+  "scope": "isolated Android instrumented JNI synthetic test; no accessibility or UI action",
+  "sdk": "36",
+  "abi": "arm64-v8a",
+  "original_present_before": true,
+  "tests": {
+    "pass": false,
+    "metrics": {
+      "m3_parity": [],
+      "m3_lifecycle": [
+        {
+          "cycles": 300,
+          "malformed_fallback": true
+        }
+      ],
+      "m3_timing": [
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.493959,
+          "jni_p50_ms": 1.520156
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.319219,
+          "jni_p50_ms": 0.78927
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.376093,
+          "jni_p50_ms": 0.74375
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 24.842865,
+          "jni_p50_ms": 1.857187
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 24.61776,
+          "jni_p50_ms": 1.415052
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.831667,
+          "jni_p50_ms": 1.363281
+        }
+      ]
+    },
+    "instrumentation_output": "INSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\ncom.zfdang.touchhelper.M3DeviceBridgeTest:\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.493959,\"jni_p50_ms\":1.520156}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.319219,\"jni_p50_ms\":0.789270}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.376093,\"jni_p50_ms\":0.743750}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":24.842865,\"jni_p50_ms\":1.857187}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":24.617760,\"jni_p50_ms\":1.415052}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.831667,\"jni_p50_ms\":1.363281}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_unicode_probe=supplementary=false nel=61,62, dotless=true\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_mismatch=ART parity group=0 row=12 field=2 expected=6 actual=4 rules=[跳过, \u0000, 跳​过, ı, 𐐀, SKIP, 𐐨, 确认, \u0000, ab, 广告, \u0000] nodeText=61,85,62, desc= id=10400, child=[𐐨, ς]\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stack=java.lang.AssertionError: ART parity group=0 row=12 field=2 expected=6 actual=4 rules=[跳过, \u0000, 跳​过, ı, 𐐀, SKIP, 𐐨, 确认, \u0000, ab, 广告, \u0000] nodeText=61,85,62, desc= id=10400, child=[𐐨, ς] expected:<6> but was:<4>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:647)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:87)\n\nINSTRUMENTATION_STATUS: stream=\nError in actualArtParity(com.zfdang.touchhelper.M3DeviceBridgeTest):\njava.lang.AssertionError: ART parity group=0 row=12 field=2 expected=6 actual=4 rules=[跳过, \u0000, 跳​过, ı, 𐐀, SKIP, 𐐨, 确认, \u0000, ab, 广告, \u0000] nodeText=61,85,62, desc= id=10400, child=[𐐨, ς] expected:<6> but was:<4>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:647)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:87)\n\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: -2\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_lifecycle={\"cycles\":300,\"malformed_fallback\":true}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 9.564\nThere was 1 failure:\n1) actualArtParity(com.zfdang.touchhelper.M3DeviceBridgeTest)\njava.lang.AssertionError: ART parity group=0 row=12 field=2 expected=6 actual=4 rules=[跳过, \u0000, 跳​过, ı, 𐐀, SKIP, 𐐨, 确认, \u0000, ab, 广告, \u0000] nodeText=61,85,62, desc= id=10400, child=[𐐨, ς] expected:<6> but was:<4>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:647)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:87)\n\nFAILURES!!!\nTests run: 3,  Failures: 1\n\n\nINSTRUMENTATION_CODE: -1"
+  },
+  "cleanup": {
+    "packages_removed": {
+      "com.zfdang.touchhelper.m3lab.test": true,
+      "com.zfdang.touchhelper.m3lab": true
+    },
+    "original_present_unchanged": true,
+    "accessibility_services_unchanged": true
+  }
+}

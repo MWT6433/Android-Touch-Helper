@@ -1,0 +1,83 @@
+{
+  "scope": "isolated Android instrumented JNI synthetic test; no accessibility or UI action",
+  "sdk": "36",
+  "abi": "arm64-v8a",
+  "original_present_before": true,
+  "tests": {
+    "pass": false,
+    "metrics": {
+      "m3_parity": [],
+      "m3_lifecycle": [
+        {
+          "cycles": 300,
+          "malformed_fallback": true
+        }
+      ],
+      "m3_timing": [
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.626302,
+          "jni_p50_ms": 1.564115
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.273125,
+          "jni_p50_ms": 0.781979
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.352657,
+          "jni_p50_ms": 0.72224
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 24.986094,
+          "jni_p50_ms": 1.824739
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.81849,
+          "jni_p50_ms": 1.327812
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.859375,
+          "jni_p50_ms": 1.337031
+        }
+      ]
+    },
+    "instrumentation_output": "INSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\ncom.zfdang.touchhelper.M3DeviceBridgeTest:\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.626302,\"jni_p50_ms\":1.564115}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.273125,\"jni_p50_ms\":0.781979}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.352657,\"jni_p50_ms\":0.722240}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":24.986094,\"jni_p50_ms\":1.824739}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.818490,\"jni_p50_ms\":1.327812}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.859375,\"jni_p50_ms\":1.337031}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stack=java.lang.AssertionError: ART vs Rust parity group 0\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:67)\n\nINSTRUMENTATION_STATUS: stream=\nError in actualArtParity(com.zfdang.touchhelper.M3DeviceBridgeTest):\njava.lang.AssertionError: ART vs Rust parity group 0\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:67)\n\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: -2\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_lifecycle={\"cycles\":300,\"malformed_fallback\":true}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 9.546\nThere was 1 failure:\n1) actualArtParity(com.zfdang.touchhelper.M3DeviceBridgeTest)\njava.lang.AssertionError: ART vs Rust parity group 0\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat com.zfdang.touchhelper.M3DeviceBridgeTest.actualArtParity(M3DeviceBridgeTest.java:67)\n\nFAILURES!!!\nTests run: 3,  Failures: 1\n\n\nINSTRUMENTATION_CODE: -1"
+  },
+  "cleanup": {
+    "packages_removed": {
+      "com.zfdang.touchhelper.m3lab.test": true,
+      "com.zfdang.touchhelper.m3lab": true
+    },
+    "original_present_unchanged": true,
+    "accessibility_services_unchanged": true
+  }
+}

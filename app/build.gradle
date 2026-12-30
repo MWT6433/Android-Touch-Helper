@@ -9,6 +9,29 @@ def getDate() {
 }
 def appVersion = getDate()
 
+// No Rust native dependency in the normal APK. Explicit lab builds may package the
+// generated ABI libraries and/or enable advisory shadow comparisons.
+def rustShadowEnabled = providers.gradleProperty("rustShadowEnabled").orElse("false").get()
+if (!(rustShadowEnabled in ["true", "false"])) {
+    throw new GradleException("rustShadowEnabled must be true or false")
+}
+def rustNativeDir = providers.gradleProperty("rustNativeDir").orNull
+def rustIsolatedTest = providers.gradleProperty("rustIsolatedTest").orElse("false").get()
+if (!(rustIsolatedTest in ["true", "false"])) {
+    throw new GradleException("rustIsolatedTest must be true or false")
+}
+if (rustIsolatedTest == "true" && (rustShadowEnabled != "true" || rustNativeDir == null)) {
+    throw new GradleException("isolated JNI lab requires explicit shadow flag and both native libraries")
+}
+if (rustNativeDir != null) {
+    def nativeRoot = file(rustNativeDir)
+    ["arm64-v8a", "x86_64"].each { abi ->
+        if (!new File(nativeRoot, "${abi}/libtouchhelper_jni.so").isFile()) {
+            throw new GradleException("Missing Rust JNI library for ${abi}")
+        }
+    }
+}
+
 
 android {
     namespace "com.zfdang.touchhelper"
@@ -20,16 +43,22 @@ android {
 
     defaultConfig {
         applicationId "com.zfdang.touchhelper"
+        if (rustIsolatedTest == "true") applicationId "com.zfdang.touchhelper.m3lab"
         minSdkVersion 26
         targetSdkVersion 36
         versionCode 278
         versionName appVersion
+        buildConfigField "boolean", "RUST_SHADOW_ENABLED", rustShadowEnabled
 
         // Enabling multidex support.
         multiDexEnabled true
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations = ['zh-rCN']
+    }
+
+    if (rustNativeDir != null) {
+        sourceSets.main.jniLibs.srcDir file(rustNativeDir)
     }
 
     signingConfigs {

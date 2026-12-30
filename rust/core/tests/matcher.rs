@@ -140,3 +140,15 @@ fn composite_constraints_are_exact_and_overflow_safe() {
     }
     .fits_composite(100, 100));
 }
+
+#[test]
+fn runtime_profile_supports_art_separator_and_utf16_case_semantics() {
+    use touchhelper_core::matcher::KeywordProfile;
+    let profile = KeywordProfile::runtime(vec![(0x212a, 0x6b)], vec![0x20, 0x85]).unwrap();
+    let keys = Keywords::compile_profile(&[Some("𐐀"), Some("𐐨"), Some("ab"), Some("k")], profile);
+    assert_eq!(keys.find(Some("𐐨"), None, None), Some(1));
+    assert_eq!(keys.find(Some("a\u{85}b"), None, None), Some(2));
+    assert_eq!(keys.find(Some("K"), None, None), Some(3));
+    assert!(KeywordProfile::runtime(vec![(0x212a, 0x6b), (0x130, 0x69)], vec![]).is_none());
+    assert!(KeywordProfile::runtime(vec![(0x110000, 0x61)], vec![]).is_none());
+}

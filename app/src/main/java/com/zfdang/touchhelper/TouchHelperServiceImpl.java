@@ -112,7 +112,7 @@ public class TouchHelperServiceImpl {
         this.service = service;
         this.actionExecutor = new ActionExecutor(service, pkg -> setPackages.contains(pkg), this::ShowToastInIntentService);
         this.nodeScanner = new NodeScanner(service, ruleEvaluator, actionExecutor, () -> skipAdRunning,
-                () -> session, this::currentKeywordMatcher);
+                () -> session, this::currentKeywordMatcher, () -> keyWordList);
         this.overlayController = new CustomizationOverlay(service, () -> currentPackageName, () -> currentActivityName,
                 this::refreshCustomizedRules, this::ShowToastInIntentService);
     }

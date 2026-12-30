@@ -1,0 +1,89 @@
+{
+  "scope": "isolated Android instrumented JNI synthetic test; no accessibility or UI action",
+  "sdk": "36",
+  "abi": "arm64-v8a",
+  "original_present_before": true,
+  "tests": {
+    "pass": true,
+    "metrics": {
+      "m3_parity": [
+        {
+          "nodes": 5120,
+          "sdk": 36,
+          "abi": "arm64-v8a"
+        }
+      ],
+      "m3_lifecycle": [
+        {
+          "cycles": 300,
+          "malformed_fallback": true
+        }
+      ],
+      "m3_timing": [
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.519375,
+          "jni_p50_ms": 1.551562
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.171875,
+          "jni_p50_ms": 0.73375
+        },
+        {
+          "keywords": 8,
+          "widgets": 16,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 3.154584,
+          "jni_p50_ms": 0.724531
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 1,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.764427,
+          "jni_p50_ms": 1.886042
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 32,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.652604,
+          "jni_p50_ms": 1.33526
+        },
+        {
+          "keywords": 128,
+          "widgets": 1024,
+          "batch": 64,
+          "nodes": 256,
+          "hits": 80,
+          "java_p50_ms": 23.634636,
+          "jni_p50_ms": 1.354532
+        }
+      ]
+    },
+    "instrumentation_output": "INSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\ncom.zfdang.touchhelper.M3DeviceBridgeTest:\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.519375,\"jni_p50_ms\":1.551562}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.171875,\"jni_p50_ms\":0.733750}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":8,\"widgets\":16,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":3.154584,\"jni_p50_ms\":0.724531}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":1,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.764427,\"jni_p50_ms\":1.886042}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":32,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.652604,\"jni_p50_ms\":1.335260}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_timing={\"keywords\":128,\"widgets\":1024,\"batch\":64,\"nodes\":256,\"hits\":80,\"java_p50_ms\":23.634636,\"jni_p50_ms\":1.354532}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=syntheticBridgeTiming\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_unicode_probe=supplementary=false nel=61,62, dotless=true\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: m3_parity={\"nodes\":5120,\"sdk\":36,\"abi\":\"arm64-v8a\"}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=2\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=actualArtParity\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: m3_lifecycle={\"cycles\":300,\"malformed_fallback\":true}\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_STATUS: class=com.zfdang.touchhelper.M3DeviceBridgeTest\nINSTRUMENTATION_STATUS: current=3\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=3\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=boundedFailuresAndLifecycle\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 9.573\n\nOK (3 tests)\n\n\nINSTRUMENTATION_CODE: -1"
+  },
+  "cleanup": {
+    "packages_removed": {
+      "com.zfdang.touchhelper.m3lab.test": true,
+      "com.zfdang.touchhelper.m3lab": true
+    },
+    "original_present_unchanged": true,
+    "accessibility_services_unchanged": true
+  }
+}

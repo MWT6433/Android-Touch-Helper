@@ -27,11 +27,13 @@ final class NodeScanner {
     private final BooleanSupplier running;
     private final Supplier<ClickSession> sessionSupplier;
     private final Supplier<RuleEvaluator.KeywordMatcher> keywordSupplier;
+    private final Supplier<List<String>> keywordSource;
     NodeScanner(AccessibilityService service, RuleEvaluator ruleEvaluator, ActionExecutor actionExecutor,
                 BooleanSupplier running, Supplier<ClickSession> sessionSupplier,
-                Supplier<RuleEvaluator.KeywordMatcher> keywordSupplier) {
+                Supplier<RuleEvaluator.KeywordMatcher> keywordSupplier, Supplier<List<String>> keywordSource) {
         this.service=service; this.ruleEvaluator=ruleEvaluator; this.actionExecutor=actionExecutor;
         this.running=running; this.sessionSupplier=sessionSupplier; this.keywordSupplier=keywordSupplier;
+        this.keywordSource=keywordSource;
     }
     /**
      * 遍历节点跳过广告（广度优先）
@@ -47,6 +49,11 @@ final class NodeScanner {
         if (session.widgetRulesDone) {
             widgets = null;
         }
+        // The ordinary build never opens a native handle or extracts an extra snapshot.
+        // Opt-in M3 is shadow-only; every decision and action below remains Java-owned.
+        final RustShadowScan shadow = BuildConfig.RUST_SHADOW_ENABLED
+                ? RustShadowScan.open(byKeyword ? keywordSource.get() : Collections.emptyList(), widgets, SelfPackageName)
+                : null;
         final ArrayDeque<AccessibilityNodeInfo> queue = new ArrayDeque<>(64);
         queue.add(root);
         final Rect bounds = new Rect();
@@ -61,6 +68,7 @@ final class NodeScanner {
                 AccessibilityNodeInfo node = queue.poll();
                 if (node == null) break;
                 visited++;
+                if (shadow != null) shadow.record(node);
                 if (widgets != null && skipAdByTargetedWidget(node, widgets, bounds, session)) {
                     handled = true;
                     AccessibilityNodes.recycle(node);
@@ -99,6 +107,7 @@ final class NodeScanner {
             while ((node = queue.poll()) != null) {
                 AccessibilityNodes.recycle(node);
             }
+            if (shadow != null) shadow.close();
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "traversal visited " + visited + " nodes");
             }

@@ -1,0 +1,15 @@
+[package]
+name = "touchhelper-jni"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+license = "MIT"
+publish = false
+
+[lib]
+name = "touchhelper_jni"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+touchhelper-core = { path = "../core" }
+jni = { version = "=0.21.1", default-features = false }

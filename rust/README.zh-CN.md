@@ -1,14 +1,14 @@
 # touchhelper-core (M2)
 
-Android-Touch-Helper 的独立 Rust 核心。当前仅供主机测试、对照及未来 JNI 实验；**Android 端仍然使用 M1 Java**。无需 Android SDK、第三方 Rust crate、网络或手机即可运行 Rust 测试。
+Android-Touch-Helper 的独立 Rust 核心。M2 核心保持独立且无第三方 Rust crate。M3 已添加独立 JNI bridge crate，但默认 Android 端仍然使用 Java。详细构建和 shadow 实验见 [M3 JNI 说明](jni-bridge/README.zh-CN.md)。首次构建整个 workspace 需要 cargo fetch；仅 core 不需要 Android SDK 或 JNI。
 
 ## 入口
 
 ```sh
 cd rust
 cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked --offline -- -D warnings
-cargo test --workspace --locked --offline
+cargo clippy -p touchhelper-core --all-targets --locked --offline -- -D warnings
+cargo test -p touchhelper-core --locked --offline
 cargo bench --locked --offline --bench matcher
 ```
 

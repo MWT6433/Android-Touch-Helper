@@ -1,0 +1,68 @@
+[
+  {
+    "mode": "normal",
+    "apk": "TouchHelper-debug-v2026.12.30.apk",
+    "bytes": 6777115,
+    "sha256": "836fc1ea422ee3186220e057c6d72214d3b5e067bdaf9a3f6ecbfcf4d21e8d86",
+    "native": [],
+    "dex_native_names_present": null,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "normal",
+    "apk": "TouchHelper-release-v2026.12.30.apk",
+    "bytes": 2002235,
+    "sha256": "0c60d7163936a9aa4427bc18aa83129a16fe0a05fc7b2499a7efbda381c4fdb1",
+    "native": [],
+    "dex_native_names_present": null,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "lab",
+    "apk": "TouchHelper-debug-v2026.12.30.apk",
+    "bytes": 7993471,
+    "sha256": "9991fae1bc4f642379b5d453a16e2e7880c06c321701813049abcefa85097e7a",
+    "native": [
+      {
+        "abi": "arm64-v8a",
+        "bytes": 589800,
+        "sha256": "3a8377b31978517525d89de1e2da6eb2dc5b2ccf125c6e18e1ed6858d34fe0eb",
+        "load_align_min": 16384,
+        "storage": "stored"
+      },
+      {
+        "abi": "x86_64",
+        "bytes": 557712,
+        "sha256": "4f50fa84ab36e9bbec1aad0974acdf41cf07c81c4d8517cbc826d7d6e804a666",
+        "load_align_min": 16384,
+        "storage": "stored"
+      }
+    ],
+    "dex_native_names_present": true,
+    "zipalign_16k_pass": true
+  },
+  {
+    "mode": "lab",
+    "apk": "TouchHelper-release-v2026.12.30.apk",
+    "bytes": 3170870,
+    "sha256": "6b3ee5e0fc2fa7a553b530709d6f49490d2344ae3598f7f3e953d28f1d36cb1f",
+    "native": [
+      {
+        "abi": "arm64-v8a",
+        "bytes": 589800,
+        "sha256": "3a8377b31978517525d89de1e2da6eb2dc5b2ccf125c6e18e1ed6858d34fe0eb",
+        "load_align_min": 16384,
+        "storage": "stored"
+      },
+      {
+        "abi": "x86_64",
+        "bytes": 557712,
+        "sha256": "4f50fa84ab36e9bbec1aad0974acdf41cf07c81c4d8517cbc826d7d6e804a666",
+        "load_align_min": 16384,
+        "storage": "stored"
+      }
+    ],
+    "dex_native_names_present": true,
+    "zipalign_16k_pass": true
+  }
+]

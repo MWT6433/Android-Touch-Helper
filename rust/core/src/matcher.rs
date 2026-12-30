@@ -16,18 +16,80 @@ fn separator(c: char) -> bool {
         | '·' | '-' | '_' | '|' | '/' | '•' | '[' | ']' | '(' | ')' | '（' | '）')
 }
 
-fn fold(c: char) -> char {
-    if c.is_ascii() {
-        return c.to_ascii_lowercase();
+/// Pinned JDK 17 semantics for M2 by default, or a bounded runtime profile from Java/ART.
+/// The JNI bridge validates this profile before compiling a rule snapshot; unsupported
+/// runtime semantics must fall back to Java rather than silently changing a rule.
+#[derive(Clone, Debug, Default)]
+pub struct KeywordProfile {
+    runtime_fold: Option<std::sync::Arc<[(u32, u32)]>>,
+    runtime_separators: Option<std::sync::Arc<[u32]>>,
+    ascii_separators: u128,
+}
+
+impl KeywordProfile {
+    pub fn runtime(fold: Vec<(u32, u32)>, separators: Vec<u32>) -> Option<Self> {
+        if fold.len() > 8192
+            || separators.len() > 256
+            || fold.windows(2).any(|w| w[0].0 >= w[1].0)
+            || separators.windows(2).any(|w| w[0] >= w[1])
+        {
+            return None;
+        }
+        for &(from, to) in &fold {
+            let (a, b) = (char::from_u32(from)?, char::from_u32(to)?);
+            if from < 128
+                || a == b
+                || a.len_utf16() != b.len_utf16()
+                || separators.binary_search(&from).is_ok() != separators.binary_search(&to).is_ok()
+                || fold.binary_search_by_key(&to, |&(f, _)| f).is_ok()
+            {
+                return None;
+            }
+        }
+        let mut ascii_separators = 0;
+        for &c in &separators {
+            char::from_u32(c)?;
+            if c < 128 {
+                ascii_separators |= 1u128 << c;
+            }
+        }
+        Some(Self {
+            runtime_fold: Some(fold.into()),
+            runtime_separators: Some(separators.into()),
+            ascii_separators,
+        })
     }
-    match JAVA_FOLD.binary_search_by_key(&(c as u32), |&(from, _)| from) {
-        Ok(i) => char::from_u32(JAVA_FOLD[i].1).expect("generated scalar"),
-        Err(_) => c,
+
+    fn separator(&self, c: char) -> bool {
+        if let Some(separators) = &self.runtime_separators {
+            if c.is_ascii() {
+                return self.ascii_separators & (1u128 << (c as u32)) != 0;
+            }
+            separators.binary_search(&(c as u32)).is_ok()
+        } else {
+            separator(c)
+        }
+    }
+
+    fn fold(&self, c: char) -> char {
+        if c.is_ascii() {
+            return c.to_ascii_lowercase();
+        }
+        let table = self.runtime_fold.as_deref().unwrap_or(JAVA_FOLD);
+        match table.binary_search_by_key(&(c as u32), |&(from, _)| from) {
+            Ok(i) => char::from_u32(table[i].1).expect("validated scalar"),
+            Err(_) => c,
+        }
     }
 }
 
-fn normalize(value: &str, drop_invisible: bool, drop_separators: bool) -> Cow<'_, str> {
-    let remove = |c| (drop_invisible && invisible(c)) || (drop_separators && separator(c));
+fn normalize<'a>(
+    value: &'a str,
+    drop_invisible: bool,
+    drop_separators: bool,
+    profile: &KeywordProfile,
+) -> Cow<'a, str> {
+    let remove = |c| (drop_invisible && invisible(c)) || (drop_separators && profile.separator(c));
     if value.is_ascii() {
         if !value
             .bytes()
@@ -35,12 +97,24 @@ fn normalize(value: &str, drop_invisible: bool, drop_separators: bool) -> Cow<'_
         {
             return Cow::Borrowed(value);
         }
-        return Cow::Owned(value.chars().filter(|&c| !remove(c)).map(fold).collect());
+        return Cow::Owned(
+            value
+                .chars()
+                .filter(|&c| !remove(c))
+                .map(|c| profile.fold(c))
+                .collect(),
+        );
     }
-    if value.chars().all(|c| !remove(c) && fold(c) == c) {
+    if value.chars().all(|c| !remove(c) && profile.fold(c) == c) {
         return Cow::Borrowed(value);
     }
-    Cow::Owned(value.chars().filter(|&c| !remove(c)).map(fold).collect())
+    Cow::Owned(
+        value
+            .chars()
+            .filter(|&c| !remove(c))
+            .map(|c| profile.fold(c))
+            .collect(),
+    )
 }
 
 fn utf16_len(s: &str) -> usize {
@@ -63,6 +137,7 @@ struct Word {
 #[derive(Debug, Clone, Default)]
 pub struct Keywords {
     words: Vec<Word>,
+    profile: KeywordProfile,
 }
 
 struct Label<'a> {
@@ -73,8 +148,8 @@ struct Label<'a> {
 }
 
 impl<'a> Label<'a> {
-    fn new(text: &'a str, excluded_folded: Option<&str>) -> Self {
-        let clean = normalize(text, true, false);
+    fn new(text: &'a str, excluded_folded: Option<&str>, profile: &KeywordProfile) -> Self {
+        let clean = normalize(text, true, false, profile);
         let clean_len = utf16_len(&clean);
         let excluded = excluded_folded.is_some_and(|value| value == clean);
         Self {
@@ -85,7 +160,7 @@ impl<'a> Label<'a> {
         }
     }
 
-    fn matches(&mut self, word: &Word) -> bool {
+    fn matches(&mut self, word: &Word, profile: &KeywordProfile) -> bool {
         if self.excluded {
             return false;
         }
@@ -98,7 +173,11 @@ impl<'a> Label<'a> {
             return false;
         }
         let compressed = self.compressed.get_or_insert_with(|| {
-            let value: String = self.clean.chars().filter(|&c| !separator(c)).collect();
+            let value: String = self
+                .clean
+                .chars()
+                .filter(|&c| !profile.separator(c))
+                .collect();
             let len = utf16_len(&value);
             (value, len)
         });
@@ -111,13 +190,16 @@ impl Keywords {
     /// V1-compatible: preserves original input indices and precedence, skips null/empty
     /// entries, but intentionally does not change semantics of invisible-only keywords.
     pub fn compile(rules: &[Option<&str>]) -> Self {
+        Self::compile_profile(rules, KeywordProfile::default())
+    }
+    pub fn compile_profile(rules: &[Option<&str>], profile: KeywordProfile) -> Self {
         let words = rules
             .iter()
             .enumerate()
             .filter_map(|(index, value)| {
                 let value = value.filter(|s| !s.is_empty())?;
-                let clean = normalize(value, true, false).into_owned();
-                let compressed: String = clean.chars().filter(|&c| !separator(c)).collect();
+                let clean = normalize(value, true, false, &profile).into_owned();
+                let compressed: String = clean.chars().filter(|&c| !profile.separator(c)).collect();
                 Some(Word {
                     index,
                     clean_len: utf16_len(&clean),
@@ -127,7 +209,7 @@ impl Keywords {
                 })
             })
             .collect();
-        Self { words }
+        Self { words, profile }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -143,21 +225,24 @@ impl Keywords {
         if self.is_empty() {
             return None;
         }
-        let excluded = excluded.map(|s| normalize(s, false, false));
+        let excluded = excluded.map(|s| normalize(s, false, false, &self.profile));
         let mut text = text
             .filter(|s| !s.is_empty())
-            .map(|s| Label::new(s, excluded.as_deref()));
+            .map(|s| Label::new(s, excluded.as_deref(), &self.profile));
         let mut desc = description
             .filter(|s| !s.is_empty())
-            .map(|s| Label::new(s, excluded.as_deref()));
+            .map(|s| Label::new(s, excluded.as_deref(), &self.profile));
         if text.is_none() && desc.is_none() {
             return None;
         }
         self.words
             .iter()
             .find(|rule| {
-                text.as_mut().is_some_and(|label| label.matches(rule))
-                    || desc.as_mut().is_some_and(|label| label.matches(rule))
+                text.as_mut()
+                    .is_some_and(|label| label.matches(rule, &self.profile))
+                    || desc
+                        .as_mut()
+                        .is_some_and(|label| label.matches(rule, &self.profile))
             })
             .map(|rule| rule.index)
     }

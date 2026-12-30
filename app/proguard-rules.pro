@@ -68,3 +68,5 @@
 -keep class * extends androidx.navigation.Navigator { *; }
 -keep class androidx.navigation.fragment.NavHostFragment { *; }
 ##---------------End: proguard configuration for Navigation  ----------
+# JNI exported names must match the Java declarations in opt-in lab builds.
+-keep class com.zfdang.touchhelper.RustNativeBridge { native <methods>; }
