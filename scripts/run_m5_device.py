@@ -57,7 +57,7 @@ def summarize(runs,names=None,instrumented=None):
                     sum(r["cause"]=="skip" and not r.get("metrics",{}).get("actions") for r in positives) if group in instrumented else None,
                     "first_normal_ms":stats([r["elapsed_ms"] for r in rr if r["cold_service"] and r["cause"]=="skip"])}
         out[group]["scenarios"]={}
-        for sc in ("normal","crowded","composite","fast_transition","noad","burst","burst_noad"):
+        for sc in ("normal","crowded","composite","fast_transition","noad","burst","burst_noad","decoy","disabled","sticky"):
             trials=[r for r in rr if r["scenario"]==sc]
             out[group]["scenarios"][sc]={"total":len(trials),"skip":sum(r["cause"]=="skip" for r in trials),
                "successful_ms":stats([r["elapsed_ms"] for r in trials if r["cause"]=="skip"]),
@@ -79,13 +79,14 @@ def main():
     p.add_argument("--corrected",action="store_true",help="Use C-active-rust-fixed.apk, balanced short confirmation")
     p.add_argument("--m51",action="store_true",help="Paired Java/Rust before-after release short benchmark")
 
+    p.add_argument("--m63",action="store_true",help="Formal guarded Java policy fixture acceptance")
     p.add_argument("--m62",action="store_true",help="Paired Java off/on event burst test")
     p.add_argument("--soak",action="store_true",help="M6.1 paired warm-service soak")
     p.add_argument("--soak-cycles",type=int,default=6,help="Five trials per cycle per block (1..20)")
     p.add_argument("--soak-idle-seconds",type=int,default=120,help="Benign fixture dwell per block (30..300)")
     p.add_argument("--soak-budget-minutes",type=int,default=35,help="Hard device recovery bound (10..60)")
     a=p.parse_args()
-    if sum((a.soak,a.corrected,a.m51,a.m62))>1:p.error("choose only one experiment mode")
+    if sum((a.soak,a.corrected,a.m51,a.m62,a.m63))>1:p.error("choose only one experiment mode")
     if a.soak and not (1<=a.soak_cycles<=20 and 30<=a.soak_idle_seconds<=300 and 10<=a.soak_budget_minutes<=60):
         p.error("soak settings outside safe bounds")
     if not a.approved:p.error("Explicit isolated device consent required")
@@ -104,7 +105,9 @@ def main():
         names=dict(soak.NAMES);orders=soak.ORDERS;instrumented=set(names)
     if a.m62:
         names={"A":"J-m62-off.apk","B":"J-m62-on.apk"};orders=("AB","BA");instrumented=set(names)
-    fixture_name="fixture-m62.apk" if a.m62 else ("fixture-m61.apk" if a.soak else "fixture.apk")
+    if a.m63:
+        names={"G":"J-m63-guard-lab.apk"};orders=("G","G");instrumented=set(names)
+    fixture_name="fixture-m63.apk" if a.m63 else ("fixture-m62.apk" if a.m62 else ("fixture-m61.apk" if a.soak else "fixture.apk"))
     apkdir=Path(a.apk_dir);out=Path(a.output)
     out.parent.mkdir(parents=True,exist_ok=True)
     if out.exists():p.error("Refusing to overwrite report")
@@ -160,7 +163,7 @@ def main():
     if any(x.startswith(APP+"/") for x in before):raise RuntimeError("Test service already present")
     others=[x for x in before if not is_own(x)]
     def set_lab_services(items):
-        if (a.soak or a.m62) and set(x for x in services() if not is_own(x))!=set(others):
+        if (a.soak or a.m62 or a.m63) and set(x for x in services() if not is_own(x))!=set(others):
             raise RuntimeError("Unrelated accessibility services changed; stop without overwriting them")
         set_services(items)
     report={"scope":"isolated synthetic warm-service Java/Rust soak; no real app/battery claim" if a.soak else
@@ -169,11 +172,12 @@ def main():
                       "sdk":adb("shell","getprop","ro.build.version.sdk")},
             "orders":list(orders),"corrected":a.corrected,"m51":a.m51,"backend_names":names,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
     if a.m62:report.update(m62=True,activation=[])
+    if a.m63:report.update(m63=True,activation=[])
     if a.soak:report.update(soak=True,cycles_per_block=a.soak_cycles,idle_seconds_per_block=a.soak_idle_seconds,
                             watchdog_budget_minutes=a.soak_budget_minutes)
     prefix=uuid.uuid4().hex[:10]
     run_start=time.monotonic()
-    host_deadline=run_start+a.soak_budget_minutes*60-60 if a.soak else (run_start+480 if a.m62 else None)
+    host_deadline=run_start+a.soak_budget_minutes*60-60 if a.soak else (run_start+480 if (a.m62 or a.m63) else None)
     def save():
         report["summary"]=summarize(report["runs"],names,instrumented)
         if a.soak:report["soak_summary"]=soak.summarize_soak(report["runs"],report["blocks"])
@@ -220,6 +224,17 @@ def main():
                 raise RuntimeError("M6.2 correctness/Java route failed")
             if scenario=="burst" and (r.get("target_latency_ms") is None or r["target_latency_ms"]<0):
                 raise RuntimeError("M6.2 target timing missing")
+        if a.m63 and backend in instrumented:
+            positive=scenario in ("normal","crowded","composite","burst")
+            marks=r.get("metrics",{}).get("actions",[])
+            if any(m["route"]!="java" for m in marks):raise RuntimeError("M6.3 non-Java action")
+            if scenario=="sticky":
+                if r["cause"]!="timeout" or not 1<=r["intended"]<=2 or not 1<=len(marks)<=2:
+                    raise RuntimeError("M6.3 sticky retry bound failed")
+            else:
+                expected="skip" if positive else {"fast_transition":"transition","noad":"no_ad","burst_noad":"no_ad"}.get(scenario,"timeout")
+                if r["cause"]!=expected or r["intended"]!=int(positive) or len(marks)!=int(positive):
+                    raise RuntimeError("M6.3 guarded outcome/action route failed")
         return r
     touched_app=False;touched_fixture=False
     watchdog_marker=None
@@ -243,7 +258,7 @@ def main():
 
     def arm_watchdog():
         nonlocal watchdog_marker,watchdog_script,watchdog_pid
-        if not (a.m51 or a.soak or a.m62):return
+        if not (a.m51 or a.soak or a.m62 or a.m63):return
         if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing isolated test without restoration failsafe")
         stem="/data/local/tmp/touchhelper-m51-"+prefix
         watchdog_marker=stem+".heartbeat";watchdog_script=stem+".sh"
@@ -387,6 +402,9 @@ def main():
             if a.m62:
                 tail=["crowded","composite","fast_transition","noad","burst","burst_noad","burst","burst_noad"]
                 random.Random(6200+round_no).shuffle(tail);scenarios=["normal"]+tail
+            if a.m63:
+                tail=["crowded","composite","fast_transition","noad","burst","burst_noad","decoy","disabled","sticky"]
+                random.Random(6300+round_no).shuffle(tail);scenarios=["normal"]+tail
             for backend in order:
                 print(f"round={round_no} backend={backend} scenarios={','.join(scenarios)}",flush=True)
                 heartbeat()
@@ -394,7 +412,7 @@ def main():
                 if "Success" not in adb("install",str(apkdir/names[backend]),timeout=90):raise RuntimeError("Install failed")
                 # Android may discard enabled service entries for freshly installed/stopped
                 # packages. Launch only our consented fixture-limited lab, then leave it.
-                if a.m62:
+                if a.m62 or a.m63:
                     process=activate_m62(backend,round_no)
                 else:
                     launch_lab()

@@ -226,6 +226,7 @@ final class ActionExecutor {
                 if(!guard.validate(target,null))return ClickResult.NONE;
                 node.getBoundsInScreen(childBounds);target.getBoundsInScreen(parentBounds);
                 if(!parentBounds.contains(childBounds))return ClickResult.NONE;
+                if(guard.productionPolicy&&!isLiveClickableAncestor(node,target,guard))return ClickResult.NONE;
             }
             Rect r=new Rect();node.getBoundsInScreen(r);
             if(gesture?!guard.position(r.centerX(),r.centerY()):!guard.foreground())return ClickResult.NONE;
@@ -243,6 +244,24 @@ final class ActionExecutor {
         M5Metrics.action(route,actionStart,gesture);
         toastSink.accept(toast);
         return attempt.attempts>=MAX_CLICK_ATTEMPTS ? ClickResult.FINAL : ClickResult.CLICKED;
+    }
+
+    /** Confirm parent identity again after fresh node validation. Geometry
+     * containment alone cannot prove the parent relationship survived a UI change. */
+    private boolean isLiveClickableAncestor(AccessibilityNodeInfo node,AccessibilityNodeInfo target,LiveTarget guard) {
+        AccessibilityNodeInfo parent=null;
+        try {
+            parent=node.getParent();
+            for(int step=0;step<5&&parent!=null;step++) {
+                if(!guard.sameWindow(parent))return false;
+                if(parent.equals(target))return parent.isClickable()&&guard.current();
+                AccessibilityNodeInfo next=parent.getParent();
+                AccessibilityNodes.recycle(parent);
+                parent=next;
+            }
+            return false;
+        } catch(RuntimeException stale){return false;}
+        finally {AccessibilityNodes.recycle(parent);}
     }
 
     /**

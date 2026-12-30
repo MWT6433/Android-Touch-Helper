@@ -10,8 +10,8 @@ from unittest.mock import patch
 import run_m5_device as runner
 
 class FakeLab:
-    def __init__(self, fault=None, m62=False):
-        self.m62=m62
+    def __init__(self, fault=None, m62=False,m63=False):
+        self.m62=m62;self.m63=m63
         self.fault=fault
         self.clock=100.
         self.original=runner.ORIGINAL+"/com.zfdang.touchhelper.TouchHelperService"
@@ -35,14 +35,14 @@ class FakeLab:
     def check(self,args,**kw):
         if args[0]=="fake-aapt":
             name=Path(args[-1]).name
-            pkg=runner.FIXTURE if name in ("fixture-m61.apk","fixture-m62.apk") else runner.APP
+            pkg=runner.FIXTURE if name in ("fixture-m61.apk","fixture-m62.apk","fixture-m63.apk") else runner.APP
             return f"package: name='{pkg}'"
         assert args[:3]==["fake-adb","-s","fake-device"],args
         cmd=args[3:]
         self.clock+=.02
         if cmd[0]=="install":
             name=Path(cmd[1]).name
-            pkg=runner.FIXTURE if name in ("fixture-m61.apk","fixture-m62.apk") else runner.APP
+            pkg=runner.FIXTURE if name in ("fixture-m61.apk","fixture-m62.apk","fixture-m63.apk") else runner.APP
             self.packages.add(pkg)
             if pkg==runner.APP:self.route="rust" if name.startswith("C-") else "java"
             return "Success"
@@ -52,8 +52,8 @@ class FakeLab:
         if cmd[0]=="logcat":
             positive=self.scenario in ("normal","crowded","composite","burst")
             on=runner.COMPONENT in self.services
-            intended=int(positive and on)
-            cause="skip" if intended else {"noad":"no_ad","burst_noad":"no_ad","fast_transition":"transition"}.get(self.scenario,"timeout")
+            intended=2 if self.m63 and self.scenario=="sticky" and on else int(positive and on)
+            cause="skip" if positive and intended else {"noad":"no_ad","burst_noad":"no_ad","fast_transition":"transition"}.get(self.scenario,"timeout")
             start=int(self.started*1000)
             if "M0Fixture:I" in cmd:
                 out=f"trial={self.token} scenario={self.scenario} event=FINAL cause={cause} elapsed_ms=100 intended={intended} wrong=0 created_ms={start} shown_ms={start+1} final_ms={start+200}"+(f" target_ms={start+10}" if self.m62 and intended else "")
@@ -63,7 +63,7 @@ class FakeLab:
             assert "M5Perf:I" in cmd
             if not intended:return ""
             route="fallback" if self.fault=="fallback" else self.route
-            return f"action route={route} at={start+50} us=20 gesture=0"
+            return "\n".join(f"action route={route} at={start+50+i*10} us=20 gesture=0" for i in range(intended))
         assert cmd[0]=="shell",cmd
         x=cmd[1:]
         k=x[0]
@@ -83,7 +83,7 @@ class FakeLab:
             assert " && mv -f " in k and ".next" in k and "kill -0 777" in k, k
             return ""
         if k.startswith("nohup sh "):
-            assert (" 540 " if self.m62 else " 600 ") in k
+            assert (" 540 " if (self.m62 or self.m63) else " 600 ") in k
             return "777"
         if k.startswith("rm -f "):self.marker=False;return ""
         if k.startswith("if [ -e "):return "no" if not self.marker else "yes"
@@ -104,16 +104,16 @@ class FakeLab:
         raise AssertionError(cmd)
 
 class RunnerFlow(unittest.TestCase):
-    def execute(self,fault=None,m62=False):
-        lab=FakeLab(fault,m62)
+    def execute(self,fault=None,m62=False,m63=False):
+        lab=FakeLab(fault,m62,m63)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            names=("J-m62-off.apk","J-m62-on.apk","fixture-m62.apk") if m62 else ("B-m51-java.apk","C-m51-rust.apk","fixture-m61.apk")
+            names=("J-m63-guard-lab.apk","fixture-m63.apk") if m63 else (("J-m62-off.apk","J-m62-on.apk","fixture-m62.apk") if m62 else ("B-m51-java.apk","C-m51-rust.apk","fixture-m61.apk"))
             for name in names:(root/name).write_bytes(b"fiction")
             out=root/"report.json"
             cli=["runner","--adb","fake-adb","--serial","fake-device","--aapt2","fake-aapt",
                  "--apk-dir",tmp,"--output",str(out),"--approved"]
-            cli+=["--m62"] if m62 else ["--soak","--soak-cycles","1","--soak-idle-seconds","30","--soak-budget-minutes","10"]
+            cli+=["--m63"] if m63 else (["--m62"] if m62 else ["--soak","--soak-cycles","1","--soak-idle-seconds","30","--soak-budget-minutes","10"])
             with patch.object(runner.sys if hasattr(runner,"sys") else __import__("sys"),"argv",cli), \
                  patch.object(runner.subprocess,"check_output",lab.check), \
                  patch.object(runner.subprocess,"run",lab.run), \
@@ -149,6 +149,14 @@ class RunnerFlow(unittest.TestCase):
         self.assertEqual(r["activation"][0]["result"],"activation_unsettled")
         self.assertEqual(r["activation"][1]["result"],"enabled")
         self.assertEqual(len(r["runs"]),39)
+    def test_m63_guarded_fixture_full_flow(self):
+        r=self.execute(m63=True)
+        self.assertTrue(r["completed"])
+        self.assertEqual(len(r["runs"]),23)
+        self.assertEqual(r["summary"]["G"]["positive_success"],8)
+        sticky=[x for x in r["runs"] if x["scenario"]=="sticky"]
+        self.assertEqual(len(sticky),2)
+        self.assertTrue(all(x["intended"]==2 for x in sticky))
     def test_failed_route_restores(self):
         r=self.execute("fallback")
         self.assertFalse(r.get("completed",False))

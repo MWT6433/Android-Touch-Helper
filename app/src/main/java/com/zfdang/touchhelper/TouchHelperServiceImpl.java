@@ -3,6 +3,7 @@ package com.zfdang.touchhelper;
 import android.accessibilityservice.AccessibilityService;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
@@ -41,6 +42,7 @@ public class TouchHelperServiceImpl {
 
     private static final String TAG = "TouchHelperServiceImpl";
     private final AccessibilityService service;
+    private final GuardMode guardMode;
     private final ActionExecutor actionExecutor;
     private final NodeScanner nodeScanner;
 
@@ -106,7 +108,7 @@ public class TouchHelperServiceImpl {
     private volatile long sessionDeadline;
     private void invalidateForeground() {
         contentBurst.reset();
-        if(BuildConfig.GUARDED_SCAN_ENABLED) foregroundGeneration.incrementAndGet();
+        if(guardMode.guarded) foregroundGeneration.incrementAndGet();
     }
     private final ScanScheduler scanScheduler = new ScanScheduler(() -> taskExecutorService,
             () -> receiverHandler, () -> skipAdRunning, this::iterateNodesToSkipAd, this::rescanActiveWindow, foregroundGeneration::get);
@@ -154,7 +156,12 @@ public class TouchHelperServiceImpl {
     private final CustomizationOverlay overlayController;
 
     public TouchHelperServiceImpl(AccessibilityService service) {
+        this(service,GuardMode.configured());
+    }
+    // Testable policy boundary; a normal APK's public constructor uses only its compiled mode.
+    TouchHelperServiceImpl(AccessibilityService service,GuardMode guardMode) {
         this.service = service;
+        this.guardMode=guardMode;
         this.actionExecutor = new ActionExecutor(service, pkg -> setPackages.contains(pkg), this::ShowToastInIntentService);
         this.nodeScanner = new NodeScanner(service, ruleEvaluator, actionExecutor, () -> skipAdRunning,
                 () -> session, this::currentKeywordMatcher, () -> keyWordList);
@@ -246,10 +253,19 @@ public class TouchHelperServiceImpl {
     private void refreshCustomizedRules() {
         invalidateForeground();
         mapPackageWidgets = snapshotWidgets(mSetting.getPackageWidgets());
-        if(BuildConfig.GUARDED_SCAN_ENABLED) setTargetedWidgets=mapPackageWidgets.get(currentPackageName);
+        if(guardMode.guarded) setTargetedWidgets=mapPackageWidgets.get(currentPackageName);
         Map<String, PackagePositionDescription> positions = mSetting.getPackagePositions();
-        mapPackagePositions = positions == null ? Collections.emptyMap()
-                : Collections.unmodifiableMap(new HashMap<>(positions));
+        mapPackagePositions = snapshotPositions(positions);
+    }
+
+    static Map<String,PackagePositionDescription> snapshotPositions(Map<String,PackagePositionDescription> source) {
+        if(source==null||source.isEmpty())return Collections.emptyMap();
+        Map<String,PackagePositionDescription> copy=new HashMap<>();
+        for(Map.Entry<String,PackagePositionDescription> entry:source.entrySet()) {
+            if(entry.getKey()!=null&&entry.getValue()!=null)
+                copy.put(entry.getKey(),new PackagePositionDescription(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(copy);
     }
 
     static Map<String, Set<PackageWidgetDescription>> snapshotWidgets(Map<String, Set<PackageWidgetDescription>> source) {
@@ -260,7 +276,9 @@ public class TouchHelperServiceImpl {
         for (Map.Entry<String, Set<PackageWidgetDescription>> entry : source.entrySet()) {
             Set<PackageWidgetDescription> widgets = entry.getValue();
             if (entry.getKey() == null || widgets == null || widgets.isEmpty()) continue;
-            copy.put(entry.getKey(), Collections.unmodifiableSet(new HashSet<>(widgets)));
+            Set<PackageWidgetDescription> cloned = new HashSet<>();
+            for(PackageWidgetDescription widget:widgets)if(widget!=null)cloned.add(new PackageWidgetDescription(widget));
+            if(!cloned.isEmpty())copy.put(entry.getKey(),Collections.unmodifiableSet(cloned));
         }
         return Collections.unmodifiableMap(copy);
     }
@@ -454,7 +472,7 @@ public class TouchHelperServiceImpl {
                         skipAdByActivityPosition = false;
 
                         final PackagePositionDescription packagePositionDescription = mapPackagePositions.get(currentPackageName);
-                        if (packagePositionDescription != null && BuildConfig.GUARDED_SCAN_ENABLED) {
+                        if (packagePositionDescription != null && guardMode.guarded) {
                             scheduleGuardedPosition(packagePositionDescription);
                         } else if (packagePositionDescription != null) {
                             ShowToastInIntentService("正在根据位置跳过广告...");
@@ -520,7 +538,8 @@ public class TouchHelperServiceImpl {
     void handleContentChange(String pkg,int window,int changeTypes,Supplier<AccessibilityNodeInfo> source) {
         if(!skipAdRunning||!mSetting.isDisclosureAccepted()||!setPackages.contains(pkg))return;
         final boolean coalescing=BuildConfig.M62_CONTENT_COALESCING && !BuildConfig.RUST_ACTIVE_ENABLED;
-        if(coalescing&&!pkg.equals(currentPackageName))return;
+        if((coalescing||guardMode.guarded)&&!pkg.equals(currentPackageName))return;
+        if(guardMode.guarded&&!guardedTargetAllowed(pkg))return;
         final Set<PackageWidgetDescription> widgets=activeWidgetRules();
         final boolean byKeyword=skipAdByKeyword;
         if(widgets==null&&!byKeyword)return;
@@ -636,7 +655,8 @@ public class TouchHelperServiceImpl {
         AccessibilityNodeInfo root = service.getRootInActiveWindow();
         if (root == null) return null;
         CharSequence pkg = root.getPackageName();
-        if (pkg == null || !setPackages.contains(pkg.toString())) {
+        if (pkg == null || !setPackages.contains(pkg.toString())
+                || (guardMode.guarded && (!pkg.toString().equals(currentPackageName)||!guardedTargetAllowed(pkg.toString())))) {
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "active window belongs to " + pkg + ", not scanning it");
             }
@@ -653,7 +673,7 @@ public class TouchHelperServiceImpl {
         iterateNodesToSkipAd(root,widgets,byKeyword,foregroundGeneration.get());
     }
     private void iterateNodesToSkipAd(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword,long epoch) {
-        if(!BuildConfig.GUARDED_SCAN_ENABLED){nodeScanner.scan(root,widgets,byKeyword,null);return;}
+        if(!guardMode.guarded){nodeScanner.scan(root,widgets,byKeyword,null);return;}
         if(root==null)return;
         LiveTarget guard;
         boolean accepted=false;
@@ -669,18 +689,18 @@ public class TouchHelperServiceImpl {
         return new LiveTarget(service,pkg,activity,window,epoch,sessionDeadline,
                 ()->skipAdRunning && session==captured && foregroundGeneration.get()==epoch
                 && pkg!=null && pkg.equals(currentPackageName)
-                && pkg.equals("com.zfdang.touchhelper.m0fixture")
                 && java.util.Objects.equals(activity,currentActivityName)
                 && mSetting.isDisclosureAccepted() && keyguardManager!=null && powerManager!=null
                 && !keyguardManager.isKeyguardLocked() && powerManager.isInteractive()
-                && setPackages.contains(pkg) && !setWhiteList.contains(pkg) && !setIMEApps.contains(pkg));
+                && guardedTargetAllowed(pkg),guardMode.productionPolicy);
     }
     // V1 coordinate-only rules are hazardous: in M4 only explicit activity-bound rules
     // dispatch once and only if the captured foreground generation is still live.
     private void scheduleGuardedPosition(PackagePositionDescription position) {
-        if(position.packageName==null||!position.packageName.equals(currentPackageName)
-                ||position.activityName==null||position.activityName.isEmpty()
-                ||!position.activityName.equals(currentActivityName))return;
+        if(!GuardMode.explicitPositionScope(position,currentPackageName,currentActivityName)
+                ||!guardedTargetAllowed(currentPackageName))return;
+        if(guardMode.productionPolicy&&!declaredActivity(position.packageName,position.activityName))return;
+        final int x=position.x,y=position.y;
         AccessibilityNodeInfo root=rootOfActiveTargetWindow();
         if(root==null)return;
         LiveTarget guard;
@@ -688,8 +708,16 @@ public class TouchHelperServiceImpl {
         finally {AccessibilityNodes.recycle(root);}
         if(positionClickFuture!=null)positionClickFuture.cancel(false);
         positionClickFuture=taskExecutorService.schedule(()->{
-            if(guard.position(position.x,position.y))actionExecutor.click(position.x,position.y,0,40);
+            if(guard.position(x,y))actionExecutor.click(x,y,0,40);
         },PACKAGE_POSITION_CLICK_FIRST_DELAY,TimeUnit.MILLISECONDS);
+    }
+
+    /** A raw coordinate is permitted only on an actual manifest-declared activity. */
+    private boolean declaredActivity(String pkg,String activity) {
+        if(packageManager==null||pkg==null||activity==null)return false;
+        try {
+            return packageManager.getActivityInfo(new ComponentName(pkg,activity),0)!=null;
+        } catch(PackageManager.NameNotFoundException|RuntimeException ignored) {return false;}
     }
 
     AccessibilityNodeInfo findClickableAncestor(AccessibilityNodeInfo node, int maxLevels) {
@@ -699,7 +727,12 @@ public class TouchHelperServiceImpl {
     // apps that show a warm-start ad after the screen was unlocked do so within about a second
     private static final long WAKEUP_RESCAN_DELAY_MS = 1000;
 
+    private boolean guardedTargetAllowed(String pkg) {
+        return guardMode.allows(pkg,packageName,setPackages,setWhiteList,setIMEApps);
+    }
+
     private boolean isTargetPackage(String pkg) {
+        if(guardMode.guarded)return guardedTargetAllowed(pkg);
         return pkg != null && (setPackages.contains(pkg)
                 || mapPackageWidgets.containsKey(pkg)
                 || mapPackagePositions.containsKey(pkg));
@@ -746,8 +779,11 @@ public class TouchHelperServiceImpl {
 
     /** one more full scan of the app's window a moment after a warm start */
     private void scheduleWakeupRescan(final String pkg) {
+        final ClickSession captured=session;
+        final long epoch=foregroundGeneration.get();
         receiverHandler.postDelayed(() -> {
-            if (skipAdRunning && pkg.equals(currentPackageName)) {
+            if (skipAdRunning && pkg.equals(currentPackageName)
+                    && (!guardMode.guarded||(captured==session&&epoch==foregroundGeneration.get()&&guardedTargetAllowed(pkg)))) {
                 if (BuildConfig.DEBUG) {
                     Log.d(TAG, "warm start rescan of " + pkg);
                 }
@@ -776,9 +812,9 @@ public class TouchHelperServiceImpl {
             Log.d(TAG, "Start Skip-ad process");
         }
         invalidateForeground();
-        if(BuildConfig.GUARDED_SCAN_ENABLED)nodeScanner.closeNative();
+        if(guardMode.guarded)nodeScanner.closeNative();
         session = new ClickSession();
-        if(BuildConfig.GUARDED_SCAN_ENABLED)sessionDeadline=SystemClock.uptimeMillis()+mSetting.getSkipAdDuration()*1000L;
+        if(guardMode.guarded)sessionDeadline=SystemClock.uptimeMillis()+mSetting.getSkipAdDuration()*1000L;
         skipAdRunning = true;
         skipAdByActivityPosition = true;
         skipAdByActivityWidget = true;
@@ -808,7 +844,7 @@ public class TouchHelperServiceImpl {
     private void stopSkipAdProcessInner() {
         invalidateForeground();
         skipAdRunning = false;
-        if(BuildConfig.GUARDED_SCAN_ENABLED)nodeScanner.closeNative();
+        if(guardMode.guarded)nodeScanner.closeNative();
         skipAdByActivityPosition = false;
         skipAdByActivityWidget = false;
         skipAdByKeyword = false;
@@ -864,7 +900,7 @@ public class TouchHelperServiceImpl {
         }
         // publish the new sets atomically for the event thread
         this.setIMEApps = setIMEApps;
-        if(BuildConfig.M5_BENCHMARK_ENABLED)setPackages.retainAll(Collections.singleton("com.zfdang.touchhelper.m0fixture"));
+        if(guardMode.fixtureOnly)setPackages.retainAll(Collections.singleton(GuardMode.FIXTURE_PACKAGE));
         this.setPackages = setPackages;
     }
 

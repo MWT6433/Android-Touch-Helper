@@ -21,12 +21,22 @@ final class M4Rules {
         return result;
     }
     static Set<PackageWidgetDescription> widgets(Collection<PackageWidgetDescription> source,String pkg,String activity) {
+        return widgets(source,pkg,activity,false);
+    }
+    static Set<PackageWidgetDescription> widgets(Collection<PackageWidgetDescription> source,String pkg,String activity,boolean productionPolicy) {
         ArrayList<PackageWidgetDescription> result=new ArrayList<>();
         if(source!=null)for(PackageWidgetDescription w:source) {
             if(w==null || (set(w.packageName)&&!w.packageName.equals(pkg))
                     || (set(w.activityName)&&!w.activityName.equals(activity)))continue;
             if(!set(w.idName)&&!set(w.text)&&!set(w.description)&&(w.position==null||w.position.isEmpty()))continue;
-            result.add(new PackageWidgetDescription(w));
+            PackageWidgetDescription copy=new PackageWidgetDescription(w);
+            // Blank-activity legacy coordinates cannot identify a specific screen.
+            // Preserve ID/text/description rules while disabling only the broad
+            // geometry alternative in the runtime copy. Never rewrite stored rules.
+            if(productionPolicy&&!set(copy.activityName))copy.position=null;
+            if(!set(copy.idName)&&!set(copy.text)&&!set(copy.description)
+                    &&(copy.position==null||copy.position.isEmpty()))continue;
+            result.add(copy);
         }
         // V1 widget sets have no meaningful insertion order. M4 uses a documented total order:
         // explicit ID first, then text, description, bounds; non-gesture wins exact ties.
@@ -43,23 +53,32 @@ final class M4Rules {
     static final class Snapshot {
         private final List<String> source;
         private final Set<PackageWidgetDescription> widgetSource;
-        final boolean byKeyword;
+        final boolean byKeyword,productionPolicy;
         private final String pkg,activity;
         final List<String> keywords;
         final Set<PackageWidgetDescription> widgets;
         final RuleEvaluator.KeywordMatcher matcher;
         Snapshot(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
                  String pkg,String activity,RuleEvaluator evaluator) {
+            this(source,widgetSource,byKeyword,pkg,activity,evaluator,false);
+        }
+        Snapshot(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
+                 String pkg,String activity,RuleEvaluator evaluator,boolean productionPolicy) {
+            this.productionPolicy=productionPolicy;
             this.source=source;this.widgetSource=widgetSource;this.byKeyword=byKeyword;
             this.pkg=pkg;this.activity=activity;
             keywords=Collections.unmodifiableList(M4Rules.keywords(byKeyword?source:Collections.emptyList()));
-            Set<PackageWidgetDescription> filtered=M4Rules.widgets(widgetSource,pkg,activity);
+            Set<PackageWidgetDescription> filtered=M4Rules.widgets(widgetSource,pkg,activity,productionPolicy);
             widgets=filtered.isEmpty()?null:Collections.unmodifiableSet(filtered);
             matcher=byKeyword?evaluator.compileKeywords(keywords):null;
         }
         boolean matches(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
                         String pkg,String activity) {
-            return this.source==source&&this.widgetSource==widgetSource&&this.byKeyword==byKeyword
+            return matches(source,widgetSource,byKeyword,pkg,activity,false);
+        }
+        boolean matches(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
+                        String pkg,String activity,boolean productionPolicy) {
+            return this.productionPolicy==productionPolicy&&this.source==source&&this.widgetSource==widgetSource&&this.byKeyword==byKeyword
                     &&Objects.equals(this.pkg,pkg)&&Objects.equals(this.activity,activity);
         }
     }

@@ -37,7 +37,7 @@ final class ScanScheduler {
     // guarded by scanLock: a content scan was evicted, so the whole window must be rescanned once
     // the queue drains; rescans are rate limited so a long burst costs at most one per interval
     private boolean rescanNeeded, rescanScheduled;
-    private long lastRescanUptime;
+    private long lastRescanUptime, rescanNeededEpoch;
     private static final long RESCAN_MIN_INTERVAL_MS = 1000;
 
     private static final class PendingScan {
@@ -144,6 +144,7 @@ final class ScanScheduler {
                 it.remove();
                 AccessibilityNodes.recycle(scan.root);
                 rescanNeeded = true;
+                rescanNeededEpoch = generation.getAsLong();
                 scheduleRescanIfNeededLocked();
                 return;
             }
@@ -200,7 +201,9 @@ final class ScanScheduler {
 
     /** Called with scanLock held after an eviction; posts one rate-limited full-window rescan. */
     private void scheduleRescanIfNeededLocked() {
-        if (!rescanNeeded || rescanScheduled || !running.getAsBoolean()) {
+        if (!rescanNeeded || rescanScheduled || !running.getAsBoolean()) return;
+        if(rescanNeededEpoch!=generation.getAsLong()) {
+            rescanNeeded=false;
             return;
         }
         final Handler handler = handlerSupplier.get();
@@ -212,12 +215,23 @@ final class ScanScheduler {
         long now = SystemClock.uptimeMillis();
         long at = Math.max(now, lastRescanUptime + RESCAN_MIN_INTERVAL_MS);
         lastRescanUptime = at;
-        handler.postAtTime(this::rescanActiveWindow, at);
+        final long epoch=generation.getAsLong();
+        if(!handler.postAtTime(()->rescanActiveWindow(epoch), at)) {
+            rescanScheduled=false;rescanNeeded=true;
+        }
     }
 
-    private void rescanActiveWindow() {
-        synchronized (scanLock) { rescanScheduled = false; }
-        if (running.getAsBoolean()) rescan.run();
+    private void rescanActiveWindow(long epoch) {
+        synchronized (scanLock) {
+            rescanScheduled=false;
+            if(epoch!=generation.getAsLong()){
+                scheduleRescanIfNeededLocked();
+                return;
+            }
+            // The scheduled full-window scan covers further evictions in this epoch.
+            if(rescanNeededEpoch==epoch)rescanNeeded=false;
+        }
+        if (running.getAsBoolean()&&epoch==generation.getAsLong()) rescan.run();
     }
 
     int pendingScanCount() { synchronized (scanLock) { return pendingScans.size(); } }

@@ -90,8 +90,8 @@ final class NodeScanner {
             List<String> original=keywordSource.get();
             Set<PackageWidgetDescription> originalWidgets=widgets;
             M4Rules.Snapshot rules=guardedRules;
-            if(rules==null||!rules.matches(original,originalWidgets,byKeyword,guard.pkg,guard.activity)) {
-                rules=new M4Rules.Snapshot(original,originalWidgets,byKeyword,guard.pkg,guard.activity,ruleEvaluator);
+            if(rules==null||!rules.matches(original,originalWidgets,byKeyword,guard.pkg,guard.activity,guard.productionPolicy)) {
+                rules=new M4Rules.Snapshot(original,originalWidgets,byKeyword,guard.pkg,guard.activity,ruleEvaluator,guard.productionPolicy);
                 guardedRules=rules;
             }
             widgets=rules.widgets;
@@ -126,6 +126,7 @@ final class NodeScanner {
         // former two-pass search: the first keyword hit is only remembered and clicked at the
         // end if no widget rule matched anywhere in the tree.
         AccessibilityNodeInfo keywordCandidate = null;
+        AccessibilityNodeInfo inFlight = null;
         boolean handled = false;
         int visited = 0;
         boolean[] fetched=guard==null?null:new boolean[1];
@@ -135,12 +136,13 @@ final class NodeScanner {
             while (running.getAsBoolean() && sessionSupplier.get() == session && (guard==null||guard.current())) {
                 AccessibilityNodeInfo node = queue.poll();
                 if (node == null) break;
-                if(guard!=null&&visited>=2048){AccessibilityNodes.recycle(node);handled=true;break;}
+                inFlight=node;
+                if(guard!=null&&visited>=2048){AccessibilityNodes.recycle(node);inFlight=null;handled=true;break;}
                 visited++;
                 if (shadow != null) shadow.record(node);
                 if (widgets != null && skipAdByTargetedWidget(node, widgets, bounds, session,guard)) {
                     handled = true;
-                    AccessibilityNodes.recycle(node);
+                    AccessibilityNodes.recycle(node);inFlight=null;
                     break;
                 }
                 boolean isCandidate = false;
@@ -150,13 +152,18 @@ final class NodeScanner {
                 if (keywords != null && keywordCandidate == null
                         && (matchesKeyword(node, keywords, session) || matchesCompositeKeyword(node, keywords, session,guard==null?null:queue,fetched,childReads))) {
                     if (widgets == null) {
-                        clickKeywordNode(node, keywords, session,guard);
-                        handled = true;
-                        AccessibilityNodes.recycle(node);
-                        break;
+                        ClickResult result=clickKeywordNode(node, keywords, session,guard);
+                        if(guard==null||!guard.productionPolicy||result!=ClickResult.NONE) {
+                            handled = true;
+                            AccessibilityNodes.recycle(node);inFlight=null;
+                            break;
+                        }
+                        // A stale/disabled/exhausted match is not a successful
+                        // action. Continue looking for a valid node in this tree.
+                    } else {
+                        keywordCandidate = node;
+                        isCandidate = true;
                     }
-                    keywordCandidate = node;
-                    isCandidate = true;
                 }
                 final int childCount = fetched!=null&&fetched[0]?0:node.getChildCount();
                 for (int n = 0; n < childCount; n++) {
@@ -170,12 +177,14 @@ final class NodeScanner {
                 if (!isCandidate) {
                     AccessibilityNodes.recycle(node);
                 }
+                inFlight=null;
                 if(guard!=null&&handled)break;
             }
             if (!handled && keywordCandidate != null && running.getAsBoolean() && sessionSupplier.get() == session) {
                 clickKeywordNode(keywordCandidate, keywords, session,guard);
             }
         } finally {
+            if(inFlight!=keywordCandidate)AccessibilityNodes.recycle(inFlight);
             AccessibilityNodes.recycle(keywordCandidate);
             // ensure unprocessed nodes get recycled
             AccessibilityNodeInfo node;
@@ -273,7 +282,7 @@ final class NodeScanner {
     /**
      * 点击包含关键字的控件
      */
-    private void clickKeywordNode(AccessibilityNodeInfo node, final RuleEvaluator.KeywordMatcher keywords, ClickSession session,LiveTarget guard) {
+    private ClickResult clickKeywordNode(AccessibilityNodeInfo node, final RuleEvaluator.KeywordMatcher keywords, ClickSession session,LiveTarget guard) {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, Utilities.describeAccessibilityNode(node));
         }
@@ -310,8 +319,8 @@ final class NodeScanner {
             }
             return false;
         };
-        if(guard==null) actionExecutor.clickNode(node,bounds,false,"正在根据关键字跳过广告...",session,recheck);
-        else actionExecutor.clickGuarded(node,false,"Keyword M4 fallback",session,recheck,guard,BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java");
+        if(guard==null) return actionExecutor.clickNode(node,bounds,false,"正在根据关键字跳过广告...",session,recheck);
+        else return actionExecutor.clickGuarded(node,false,"Keyword M4 fallback",session,recheck,guard,BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java");
     }
 
     /**

@@ -25,6 +25,7 @@ public final class FixtureActivity extends Activity {
     private long shownAt = -1, dismissalMs = -1, createdAt, targetAddedAt = -1;
     private int intended, wrong;
     private String cause;
+    private Button stickyButton;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -33,7 +34,7 @@ public final class FixtureActivity extends Activity {
         trial = getIntent().getStringExtra("trial");
         scenario = getIntent().getStringExtra("scenario");
         if (trial == null || !trial.matches("[A-Za-z0-9_.-]{1,64}") || scenario == null ||
-                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition|crowded|burst|burst_noad")) {
+                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition|crowded|burst|burst_noad|disabled")) {
             finish(); return;
         }
         root = new LinearLayout(this);
@@ -50,6 +51,13 @@ public final class FixtureActivity extends Activity {
                 // Target is added late; all preceding events originate from the same root.
             } else if (scenario.equals("decoy")) {
                 root.addView(button("Long information about how to " + SKIP + " this text, not an ad control", this::onWrong));
+            } else if (scenario.equals("disabled")) {
+                Button disabled=button(SKIP+" 5s",this::onWrong);
+                disabled.setEnabled(false);
+                root.addView(disabled);
+            } else if (scenario.equals("sticky")) {
+                stickyButton=button(SKIP+" 5s",this::onSkip);
+                root.addView(stickyButton);
             } else if (scenario.equals("composite")) {
                 LinearLayout target = new LinearLayout(this);
                 target.setOrientation(LinearLayout.HORIZONTAL); target.setGravity(Gravity.CENTER);
@@ -85,6 +93,7 @@ public final class FixtureActivity extends Activity {
                 if(!scenario.startsWith("burst")&&!scenario.equals("noad")) targetAddedAt=shownAt;
                 emit("SHOWN", "");
                 handler.post(() -> root.getViewTreeObserver().removeOnDrawListener(this));
+                if (scenario.equals("sticky"))handler.postDelayed(()->updateSticky(4),700);
                 if (scenario.startsWith("burst")) {
                     handler.post(() -> sendBurst(0));
                 }
@@ -97,6 +106,11 @@ public final class FixtureActivity extends Activity {
                 }
             }
         });
+    }
+    private void updateSticky(int remaining) {
+        if(cause!=null||stickyButton==null||remaining<0)return;
+        stickyButton.setText(SKIP+" "+remaining+"s");
+        handler.postDelayed(()->updateSticky(remaining-1),700);
     }
     private void sendBurst(int index) {
         if(cause!=null || index>=36) return;

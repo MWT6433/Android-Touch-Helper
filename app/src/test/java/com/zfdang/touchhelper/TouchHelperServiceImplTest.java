@@ -1326,4 +1326,190 @@ public class TouchHelperServiceImplTest {
         assertEquals(0,clicks.get());
     }
 
+
+    private void useGuardMode(GuardMode mode) throws Exception {
+        service.onUnbind(new Intent());
+        impl=new TouchHelperServiceImpl(service,mode);
+        Field field=TouchHelperService.class.getDeclaredField("serviceImpl");
+        field.setAccessible(true);field.set(service,impl);
+        impl.onServiceConnected();
+        executor=(ScheduledExecutorService)get(impl,"taskExecutorService");
+        set(impl,"setPackages",new HashSet<>(java.util.Arrays.asList(AD_PKG,"another.allowed",GuardMode.FIXTURE_PACKAGE)));
+        set(impl,"setWhiteList",Collections.emptySet());
+        set(impl,"setIMEApps",Collections.singleton(IME_PKG));
+        set(impl,"keyWordList",Collections.singletonList("Skip"));
+        setKeyguardLocked(false);
+        android.os.PowerManager power=(android.os.PowerManager)service.getSystemService(Context.POWER_SERVICE);
+        shadowOf(power).setIsInteractive(true);
+        service.activeRoot=null;
+        service.rootReads=0;
+    }
+
+    @Test public void m63FormalJavaClicksAllowedNonFixtureTarget() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AtomicInteger clicks=new AtomicInteger();
+        service.activeRoot=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        awaitExecutor();
+        assertEquals(1,clicks.get());
+        // Immediate repeat of the same key in the current session remains capped.
+        impl.onAccessibilityEvent(contentChanged(AD_PKG,AccessibilityNodeInfo.obtain(service.activeRoot)));
+        awaitExecutor();
+        assertEquals(1,clicks.get());
+    }
+
+    @Test public void m63FixturePolicyCannotClickOtherAllowedPackage() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION_FIXTURE);
+        AtomicInteger clicks=new AtomicInteger();
+        service.activeRoot=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        awaitExecutor();
+        assertFalse(skipAdRunning());assertEquals(0,clicks.get());
+        service.activeRoot=guardedNode(GuardMode.FIXTURE_PACKAGE,18,new Rect(800,100,1000,180),clicks);
+        impl.onAccessibilityEvent(stateChanged(GuardMode.FIXTURE_PACKAGE,GuardMode.FIXTURE_PACKAGE+".FixtureActivity"));
+        awaitExecutor();
+        assertEquals(1,clicks.get());
+    }
+
+    @Test public void m63RejectsDifferentActiveWindowEvenBeforeNewEvent() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo loading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        loading.setText("Loading");service.activeRoot=loading;
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));awaitExecutor();
+        CountDownLatch release=new CountDownLatch(1);
+        executor.execute(()->{try{release.await(5,TimeUnit.SECONDS);}catch(InterruptedException ignored){}});
+        try {
+            AccessibilityNodeInfo old=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+            impl.onAccessibilityEvent(contentChanged(AD_PKG,old));
+            service.activeRoot=guardedNode(AD_PKG,18,new Rect(800,100,1000,180),clicks);
+        } finally {release.countDown();}
+        awaitExecutor();assertEquals(0,clicks.get());
+    }
+
+    @Test public void m63WhitelistOverridesCustomRulesAndOtherPackageSourceIsNotRead() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AtomicInteger reads=new AtomicInteger(),clicks=new AtomicInteger();
+        AccessibilityNodeInfo loading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        loading.setText("Loading");service.activeRoot=loading;
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));awaitExecutor();
+        impl.handleContentChange("another.allowed",17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->{reads.incrementAndGet();return null;});
+        assertEquals(0,reads.get());
+        set(impl,"setWhiteList",Collections.singleton(AD_PKG));
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->{reads.incrementAndGet();return null;});
+        awaitExecutor();assertEquals(0,reads.get());
+    }
+
+    @Test public void m63LegacyWidgetIdStillMatchesButBroadGeometryDoesNot() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo target=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        target.setText("Loading");service.activeRoot=target;
+        PackageWidgetDescription rule=new PackageWidgetDescription();
+        rule.packageName="";rule.activityName="";rule.idName=target.getViewIdResourceName();
+        rule.position=new Rect(10,10,40,40);
+        Map<String,Set<PackageWidgetDescription>> rules=new HashMap<>();
+        rules.put(AD_PKG,new HashSet<>(Collections.singleton(rule)));
+        set(impl,"mapPackageWidgets",TouchHelperServiceImpl.snapshotWidgets(rules));
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));awaitExecutor();
+        assertEquals(1,clicks.get());
+        assertEquals(new Rect(10,10,40,40),rule.position);
+    }
+
+    @Test public void m63BlankActivityPositionNeverDispatchesGesture() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AccessibilityNodeInfo loading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),new AtomicInteger());
+        loading.setText("Loading");service.activeRoot=loading;
+        Map<String,PackagePositionDescription> positions=new HashMap<>();
+        positions.put(AD_PKG,new PackagePositionDescription(AD_PKG,"",100,100));
+        set(impl,"mapPackagePositions",TouchHelperServiceImpl.snapshotPositions(positions));
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        Thread.sleep(380);awaitExecutor();
+        assertEquals(0,gestures());
+    }
+
+
+    @Test public void m63ExplicitDeclaredPositionDispatchesOnlyOnce() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        shadowOf(service.getPackageManager()).addActivityIfNotPresent(new android.content.ComponentName(AD_PKG,AD_ACTIVITY));
+        AccessibilityNodeInfo loading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),new AtomicInteger());
+        loading.setText("Loading");service.activeRoot=loading;
+        Map<String,PackagePositionDescription> positions=new HashMap<>();
+        positions.put(AD_PKG,new PackagePositionDescription(AD_PKG,AD_ACTIVITY,100,100));
+        set(impl,"mapPackagePositions",TouchHelperServiceImpl.snapshotPositions(positions));
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        Thread.sleep(380);awaitExecutor();
+        assertEquals(1,gestures());
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        Thread.sleep(380);awaitExecutor();
+        assertEquals(1,gestures());
+    }
+
+    @Test public void m63PositionRefusesWindowChangeBeforeDelay() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        shadowOf(service.getPackageManager()).addActivityIfNotPresent(new android.content.ComponentName(AD_PKG,AD_ACTIVITY));
+        AccessibilityNodeInfo first=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),new AtomicInteger());
+        first.setText("Loading");service.activeRoot=first;
+        Map<String,PackagePositionDescription> positions=new HashMap<>();
+        positions.put(AD_PKG,new PackagePositionDescription(AD_PKG,AD_ACTIVITY,100,100));
+        set(impl,"mapPackagePositions",TouchHelperServiceImpl.snapshotPositions(positions));
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));
+        AccessibilityNodeInfo next=guardedNode(AD_PKG,18,new Rect(800,100,1000,180),new AtomicInteger());
+        next.setText("Other");service.activeRoot=next;
+        Thread.sleep(380);awaitExecutor();
+        assertEquals(0,gestures());
+    }
+
+    @Test public void m63QueuedEvictionRescanIsBoundToOriginalGeneration() throws Exception {
+        java.util.concurrent.atomic.AtomicLong epoch=new java.util.concurrent.atomic.AtomicLong(1);
+        java.util.concurrent.ScheduledExecutorService worker=java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        CountDownLatch release=new CountDownLatch(1);
+        AtomicInteger rescans=new AtomicInteger();
+        worker.execute(()->{try{release.await(5,TimeUnit.SECONDS);}catch(InterruptedException ignored){}});
+        ScanScheduler scheduler=new ScanScheduler(()->worker,()->impl.receiverHandler,()->true,
+                (n,w,k,g)->AccessibilityNodes.recycle(n),rescans::incrementAndGet,epoch::get);
+        try {
+            for(int i=0;i<6;i++)scheduler.scheduleTraversal(
+                    node("android.widget.TextView","loading","test:id/"+i,new Rect(1,10*i+1,100,10*i+5),null),null,true,false);
+            epoch.set(2);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+            assertEquals("eviction of old window must not scan new window",0,rescans.get());
+        } finally {
+            scheduler.clearPendingScans();release.countDown();worker.shutdown();
+            worker.awaitTermination(5,TimeUnit.SECONDS);
+        }
+    }
+
+
+    @Test public void m63ReparentedLabelCannotClickStaleParent() {
+        AtomicInteger oldClicks=new AtomicInteger(),newClicks=new AtomicInteger();
+        AccessibilityNodeInfo oldParent=guardedNode(AD_PKG,17,new Rect(780,80,1040,210),oldClicks);
+        AccessibilityNodeInfo newParent=guardedNode(AD_PKG,17,new Rect(780,80,1040,210),newClicks);
+        AccessibilityNodeInfo child=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),null);
+        child.setClickable(false);
+        shadowOf(oldParent).addChild(child);service.activeRoot=oldParent;
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,17,1,android.os.SystemClock.uptimeMillis()+10000,()->true,true);
+        ActionExecutor action=new ActionExecutor(service,p->true,s->{});
+        AtomicInteger rechecks=new AtomicInteger();
+        ActionExecutor.ClickResult result=action.clickGuarded(child,false,"test",new ActionExecutor.ClickSession(),n->{
+            if(rechecks.incrementAndGet()==2)shadowOf(newParent).addChild(child);
+            return true;
+        },guard);
+        assertEquals(ActionExecutor.ClickResult.NONE,result);
+        assertEquals(0,oldClicks.get());assertEquals(0,newClicks.get());
+    }
+
+    @Test public void m63DisabledFirstKeywordDoesNotHideValidSibling() throws Exception {
+        useGuardMode(GuardMode.PRODUCTION);
+        AtomicInteger refused=new AtomicInteger(),valid=new AtomicInteger();
+        AccessibilityNodeInfo root=guardedNode(AD_PKG,17,new Rect(0,0,1080,2400),null);
+        root.setText(null);root.setClickable(false);
+        AccessibilityNodeInfo disabled=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),refused);
+        disabled.setEnabled(false);
+        AccessibilityNodeInfo enabled=guardedNode(AD_PKG,17,new Rect(800,200,1000,280),valid);
+        shadowOf(root).addChild(disabled);shadowOf(root).addChild(enabled);service.activeRoot=root;
+        impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));awaitExecutor();
+        assertEquals(0,refused.get()); assertEquals(1,valid.get());
+    }
+
 }

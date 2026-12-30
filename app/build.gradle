@@ -30,6 +30,12 @@ if (m5Backend == "java" && (rustActiveEnabled == "true" || rustNativeDir != null
 if (m5Backend == "rust" && rustActiveEnabled != "true")
     throw new GradleException("M5 Rust requires active laboratory backend")
 
+// M6.3 guarded formal Java candidate, kept separate from disposable fixtures.
+def m63ProductionGuard = providers.gradleProperty("m63ProductionGuard").orElse("false").get()
+def m63Lab = providers.gradleProperty("m63Lab").orElse("false").get()
+if (!(m63ProductionGuard in ["true","false"]) || !(m63Lab in ["true","false"])) throw new GradleException("invalid M6.3 flag")
+if (m63Lab == "true" && m63ProductionGuard != "true") throw new GradleException("M6.3 lab requires production guard")
+if (m63ProductionGuard == "true" && (rustActiveEnabled == "true" || rustShadowEnabled == "true" || rustNativeDir != null || m5Backend != "off" || m62ContentCoalescing == "true")) throw new GradleException("M6.3 must be standalone guarded Java")
 def rustIsolatedTest = providers.gradleProperty("rustIsolatedTest").orElse("false").get()
 if (!(rustIsolatedTest in ["true", "false"])) {
     throw new GradleException("rustIsolatedTest must be true or false")
@@ -59,16 +65,18 @@ android {
     defaultConfig {
         applicationId "com.zfdang.touchhelper"
         if (rustIsolatedTest == "true") applicationId "com.zfdang.touchhelper.m3lab"
-        if (rustActiveEnabled == "true" || m5Backend == "java") applicationId "com.zfdang.touchhelper.m0"
+        if (rustActiveEnabled == "true" || m5Backend == "java" || m63Lab == "true") applicationId "com.zfdang.touchhelper.m0"
         minSdkVersion 26
         targetSdkVersion 36
         versionCode 278
         versionName appVersion
         buildConfigField "boolean", "RUST_SHADOW_ENABLED", rustShadowEnabled
         buildConfigField "boolean", "RUST_ACTIVE_ENABLED", rustActiveEnabled
-        buildConfigField "boolean", "M5_BENCHMARK_ENABLED", (m5Backend != "off").toString()
+        buildConfigField "boolean", "M5_BENCHMARK_ENABLED", (m5Backend != "off" || m63Lab == "true").toString()
         buildConfigField "boolean", "M62_CONTENT_COALESCING", m62ContentCoalescing
-        buildConfigField "boolean", "GUARDED_SCAN_ENABLED", (rustActiveEnabled == "true" || m5Backend == "java").toString()
+        buildConfigField "boolean", "GUARDED_SCAN_ENABLED", (rustActiveEnabled == "true" || m5Backend == "java" || m63ProductionGuard == "true").toString()
+        buildConfigField "boolean", "M63_PRODUCTION_GUARD", m63ProductionGuard
+        buildConfigField "boolean", "FIXTURE_ONLY_MODE", (rustActiveEnabled == "true" || m5Backend != "off" || m63Lab == "true").toString()
 
         // Enabling multidex support.
         multiDexEnabled true
