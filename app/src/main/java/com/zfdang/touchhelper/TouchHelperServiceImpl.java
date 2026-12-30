@@ -35,6 +35,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 public class TouchHelperServiceImpl {
 
@@ -104,10 +105,47 @@ public class TouchHelperServiceImpl {
     private final AtomicLong foregroundGeneration=new AtomicLong();
     private volatile long sessionDeadline;
     private void invalidateForeground() {
+        contentBurst.reset();
         if(BuildConfig.GUARDED_SCAN_ENABLED) foregroundGeneration.incrementAndGet();
     }
     private final ScanScheduler scanScheduler = new ScanScheduler(() -> taskExecutorService,
             () -> receiverHandler, () -> skipAdRunning, this::iterateNodesToSkipAd, this::rescanActiveWindow, foregroundGeneration::get);
+
+    /** Only numeric/scope metadata and owned node snapshots, never a retained event. */
+    private static final class ContentRequest {
+        final AccessibilityNodeInfo root;
+        final String pkg;
+        final int window;
+        final long generation;
+        final ClickSession session;
+        final Set<PackageWidgetDescription> widgets;
+        final boolean byKeyword;
+        ContentRequest(AccessibilityNodeInfo root,String pkg,int window,long generation,
+                       ClickSession session,Set<PackageWidgetDescription> widgets,boolean byKeyword) {
+            this.root=root;this.pkg=pkg;this.window=window;this.generation=generation;
+            this.session=session;this.widgets=widgets;this.byKeyword=byKeyword;
+        }
+        ContentRequest identityCopy() {
+            return new ContentRequest(AccessibilityNodeInfo.obtain(root),pkg,window,generation,session,widgets,byKeyword);
+        }
+        boolean sameSource(ContentRequest other) {
+            return window==other.window && generation==other.generation && session==other.session
+                    && pkg.equals(other.pkg) && root.equals(other.root);
+        }
+    }
+
+    private final SubtreeBurstGate<ContentRequest> contentBurst=new SubtreeBurstGate<>(
+            new SubtreeBurstGate.Timer() {
+                public boolean postAt(Runnable callback,long at) {
+                    Handler handler=receiverHandler;
+                    return handler!=null&&handler.postAtTime(callback,at);
+                }
+                public void remove(Runnable callback) {
+                    Handler handler=receiverHandler;
+                    if(handler!=null)handler.removeCallbacks(callback);
+                }
+            },SystemClock::uptimeMillis,ContentRequest::sameSource,ContentRequest::identityCopy,
+            item->AccessibilityNodes.recycle(item.root),this::deliverContentRequest);
 
     // try to click 5 times, first click after 300ms, and delayed for 500ms for future clicks
     private static final int PACKAGE_POSITION_CLICK_FIRST_DELAY = 300;
@@ -468,19 +506,82 @@ public class TouchHelperServiceImpl {
                     }
                     break;
                 case AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED:
-                    if(!setPackages.contains(tempPkgName.toString())) {
-                        break;
-                    }
-                    if (activeWidgetRules() != null || skipAdByKeyword) {
-                        if (BuildConfig.DEBUG) {
-                            Log.d(TAG, "method by keywords in CONTENT_CHANGED");
-                        }
-                        scheduleTraversal(event.getSource(), activeWidgetRules(), skipAdByKeyword, false);
-                    }
+                    handleContentChange(tempPkgName.toString(),event.getWindowId(),
+                            event.getContentChangeTypes(),event::getSource);
                     break;
             }
         } catch (Throwable e) {
             Log.e(TAG, Utilities.getTraceStackInString(e));
+        }
+    }
+
+    // Package and active rules are filtered before acquiring a node. Exposed to
+    // deterministic service tests without needing to fabricate hidden Android window ids.
+    void handleContentChange(String pkg,int window,int changeTypes,Supplier<AccessibilityNodeInfo> source) {
+        if(!skipAdRunning||!mSetting.isDisclosureAccepted()||!setPackages.contains(pkg))return;
+        final boolean coalescing=BuildConfig.M62_CONTENT_COALESCING && !BuildConfig.RUST_ACTIVE_ENABLED;
+        if(coalescing&&!pkg.equals(currentPackageName))return;
+        final Set<PackageWidgetDescription> widgets=activeWidgetRules();
+        final boolean byKeyword=skipAdByKeyword;
+        if(widgets==null&&!byKeyword)return;
+        M5Metrics.content("source");
+        AccessibilityNodeInfo root=source.get();
+        if(root==null)return;
+        if(!coalescing) {
+            M5Metrics.content("direct");
+            scheduleTraversal(root,widgets,byKeyword,false);
+            return;
+        }
+        // Text, description, unknown/mixed changes and unknown windows are urgent.
+        // Only pure subtree change on a known source is eligible for leading/trailing.
+        boolean eligible=changeTypes==AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
+                && window>=0 && contentWindowMatches(root,pkg,window);
+        ContentRequest request=new ContentRequest(root,pkg,window,foregroundGeneration.get(),
+                session,widgets,byKeyword);
+        if(contentBurst.offer(request,eligible))M5Metrics.content("merged");
+    }
+
+    private boolean contentWindowMatches(AccessibilityNodeInfo root,String pkg,int window) {
+        if(root==null||window<0)return false;
+        try {
+            CharSequence actual=root.getPackageName();
+            return actual!=null && pkg.contentEquals(actual) && root.getWindowId()==window;
+        } catch(RuntimeException stale) { return false; }
+    }
+
+    private void deliverContentRequest(ContentRequest item,boolean delayed) {
+        if(!delayed) {
+            M5Metrics.content("direct");
+            scheduleTraversal(item.root,item.widgets,item.byKeyword,false);
+            return;
+        }
+        AccessibilityNodeInfo root=item.root, active=null;
+        try {
+            // Reset is synchronous on state/settings/session changes; validate again
+            // before consuming a retained snapshot, even in the ordinary Java build.
+            if(!skipAdRunning||session!=item.session||foregroundGeneration.get()!=item.generation
+                    ||!item.pkg.equals(currentPackageName)||!mSetting.isDisclosureAccepted()
+                    ||!setPackages.contains(item.pkg)||setWhiteList.contains(item.pkg)
+                    ||setIMEApps.contains(item.pkg)||isScreenLockedOrOff())return;
+            Set<PackageWidgetDescription> widgets=activeWidgetRules();
+            boolean byKeyword=skipAdByKeyword;
+            if(widgets==null&&!byKeyword)return;
+            active=rootOfActiveTargetWindow();
+            if(!contentWindowMatches(active,item.pkg,item.window))return;
+            boolean fresh;
+            try {fresh=root.refresh()&&contentWindowMatches(root,item.pkg,item.window);}
+            catch(RuntimeException stale){fresh=false;}
+            // If the subtree disappeared, use only a fresh root of that same live window.
+            if(!fresh) {
+                M5Metrics.content("refresh_miss");
+                AccessibilityNodes.recycle(root);root=active;active=null;
+            }
+            M5Metrics.content("trailing");
+            AccessibilityNodeInfo delivered=root;root=null;
+            scheduleTraversal(delivered,widgets,byKeyword,false);
+        } finally {
+            AccessibilityNodes.recycle(root);
+            AccessibilityNodes.recycle(active);
         }
     }
 

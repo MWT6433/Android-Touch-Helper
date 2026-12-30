@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -21,7 +22,7 @@ public final class FixtureActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String trial, scenario;
     private LinearLayout root;
-    private long shownAt = -1, dismissalMs = -1, createdAt;
+    private long shownAt = -1, dismissalMs = -1, createdAt, targetAddedAt = -1;
     private int intended, wrong;
     private String cause;
 
@@ -32,20 +33,22 @@ public final class FixtureActivity extends Activity {
         trial = getIntent().getStringExtra("trial");
         scenario = getIntent().getStringExtra("scenario");
         if (trial == null || !trial.matches("[A-Za-z0-9_.-]{1,64}") || scenario == null ||
-                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition|crowded")) {
+                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition|crowded|burst|burst_noad")) {
             finish(); return;
         }
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER);
         root.setPadding(32, 64, 32, 64);
         setContentView(root);
-        if (scenario.equals("noad")) {
+        if (scenario.equals("noad") || scenario.equals("burst_noad")) {
             renderHome();
         } else {
             title("M0 SPLASH");
             Button harmless = button("Read details", this::onWrong);
             root.addView(harmless);
-            if (scenario.equals("decoy")) {
+            if (scenario.equals("burst")) {
+                // Target is added late; all preceding events originate from the same root.
+            } else if (scenario.equals("decoy")) {
                 root.addView(button("Long information about how to " + SKIP + " this text, not an ad control", this::onWrong));
             } else if (scenario.equals("composite")) {
                 LinearLayout target = new LinearLayout(this);
@@ -79,9 +82,13 @@ public final class FixtureActivity extends Activity {
             @Override public void onDraw() {
                 if (shownAt >= 0) return;
                 shownAt = SystemClock.elapsedRealtime();
+                if(!scenario.startsWith("burst")&&!scenario.equals("noad")) targetAddedAt=shownAt;
                 emit("SHOWN", "");
                 handler.post(() -> root.getViewTreeObserver().removeOnDrawListener(this));
-                if (scenario.equals("noad")) {
+                if (scenario.startsWith("burst")) {
+                    handler.post(() -> sendBurst(0));
+                }
+                if (scenario.equals("noad") || scenario.equals("burst_noad")) {
                     handler.postDelayed(() -> dismiss("no_ad"), 4500);
                 } else if (scenario.equals("transition") || scenario.equals("fast_transition")) {
                     handler.postDelayed(() -> dismiss("transition"), scenario.equals("fast_transition") ? 50 : 250);
@@ -90,6 +97,19 @@ public final class FixtureActivity extends Activity {
                 }
             }
         });
+    }
+    private void sendBurst(int index) {
+        if(cause!=null || index>=36) return;
+        if(index==28 && scenario.equals("burst")) {
+            targetAddedAt=SystemClock.elapsedRealtime();
+            root.addView(button(SKIP+" 5s",this::onSkip));
+            emit("TARGET","target_ms="+targetAddedAt);
+        }
+        // Android's notification timeout may merge events. Count delivered service markers.
+        AccessibilityEvent event=AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+        event.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE);
+        root.sendAccessibilityEventUnchecked(event);
+        handler.postDelayed(() -> sendBurst(index+1),55);
     }
     private void title(String text) {
         TextView title = new TextView(this); title.setText(text); title.setTextSize(25); title.setGravity(Gravity.CENTER);
@@ -116,7 +136,7 @@ public final class FixtureActivity extends Activity {
         renderHome();
         // Observe the HOME screen for late/wrong taps before reporting the outcome.
         handler.postDelayed(() -> emit("FINAL", "cause=" + cause + " elapsed_ms=" + dismissalMs +
-                " intended=" + intended + " wrong=" + wrong + " created_ms="+createdAt+" shown_ms="+shownAt+" final_ms="+SystemClock.elapsedRealtime()), 1600);
+                " intended=" + intended + " wrong=" + wrong + " created_ms="+createdAt+" shown_ms="+shownAt+" final_ms="+SystemClock.elapsedRealtime()+" target_ms="+targetAddedAt), 1600);
     }
     private void emit(String event, String details) {
         Log.i(TAG, "trial=" + trial + " scenario=" + scenario + " event=" + event + " " + details);

@@ -12,13 +12,14 @@ FIXTURE_ACTIVITY=FIXTURE+"/.FixtureActivity"
 KEY="enabled_accessibility_services"
 NAMES={"A":"A-original.apk","B":"B-guarded-java.apk","C":"C-active-rust.apk"}
 ORDERS=("ABC","BCA","CAB")
-FINAL=re.compile(r"trial=(\S+) scenario=(\S+) event=FINAL cause=(\S+) elapsed_ms=(-?\d+) intended=(\d+) wrong=(\d+) created_ms=(\d+) shown_ms=(\d+) final_ms=(\d+)")
+FINAL=re.compile(r"trial=(\S+) scenario=(\S+) event=FINAL cause=(\S+) elapsed_ms=(-?\d+) intended=(\d+) wrong=(\d+) created_ms=(\d+) shown_ms=(\d+) final_ms=(\d+)(?: target_ms=(-?\d+))?")
 ACTION=re.compile(r"action route=(java|rust|fallback) at=(\d+) us=(\d+) gesture=([01])")
 SCAN=re.compile(r"scan route=(java|rust|fallback) at=(\d+) start=(\d+) us=(\d+) nodes=(\d+) batches=(\d+) jni_us=(\d+) status=(\w+)(?: child_reads=(-?\d+))?")
+CONTENT=re.compile(r"content kind=(source|direct|merged|trailing|refresh_miss) at=(\d+)")
 PREP=re.compile(r"prepare route=rust at=(\d+) us=(\d+) ok=([01])(?: reason=(\w+))?")
 
 def parse_metrics(logs,created,final):
-    actions=[];scans=[];prepare=[]
+    actions=[];scans=[];prepare=[];content=[]
     for m in ACTION.finditer(logs):
         at=int(m[2])
         if created<=at<=final:
@@ -30,7 +31,10 @@ def parse_metrics(logs,created,final):
     for m in PREP.finditer(logs):
         if created<=int(m[1])<=final:
             prepare.append({"at_ms":int(m[1]),"us":int(m[2]),"ok":int(m[3]),"reason":m[4] or "unrecorded"})
-    return {"actions":actions,"scans":scans,"prepare":prepare}
+    for m in CONTENT.finditer(logs):
+        at=int(m[2])
+        if created<=at<=final:content.append({"kind":m[1],"at_ms":at})
+    return {"actions":actions,"scans":scans,"prepare":prepare,"content":content}
 
 def stats(xs):
     return {"n":len(xs),"median":statistics.median(xs) if xs else None,
@@ -40,9 +44,10 @@ def summarize(runs,names=None,instrumented=None):
     names=names or NAMES
     instrumented=set(instrumented or ("B","C"))
     out={}
+    positives_scenarios=("normal","crowded","composite","burst")
     for group in names:
         rr=[r for r in runs if r["backend"]==group]
-        positives=[r for r in rr if r["scenario"] in ("normal","crowded","composite")]
+        positives=[r for r in rr if r["scenario"] in positives_scenarios]
         route={k:sum(a["route"]==k for r in rr for a in r.get("metrics",{}).get("actions",[]))
                for k in ("rust","java","fallback")}
         out[group]={"trials":len(rr),"wrong":sum(r.get("wrong") or 0 for r in rr),
@@ -51,10 +56,18 @@ def summarize(runs,names=None,instrumented=None):
                     "issued_route_markers":route,"successful_positive_without_route_marker":
                     sum(r["cause"]=="skip" and not r.get("metrics",{}).get("actions") for r in positives) if group in instrumented else None,
                     "first_normal_ms":stats([r["elapsed_ms"] for r in rr if r["cold_service"] and r["cause"]=="skip"])}
-        out[group]["scenarios"]={sc:{"total":sum(r["scenario"]==sc for r in rr),
-                                     "skip":sum(r["scenario"]==sc and r["cause"]=="skip" for r in rr),
-                                     "successful_ms":stats([r["elapsed_ms"] for r in rr if r["scenario"]==sc and r["cause"]=="skip"])}
-                                  for sc in ("normal","crowded","composite","fast_transition","noad")}
+        out[group]["scenarios"]={}
+        for sc in ("normal","crowded","composite","fast_transition","noad","burst","burst_noad"):
+            trials=[r for r in rr if r["scenario"]==sc]
+            out[group]["scenarios"][sc]={"total":len(trials),"skip":sum(r["cause"]=="skip" for r in trials),
+               "successful_ms":stats([r["elapsed_ms"] for r in trials if r["cause"]=="skip"]),
+               "target_ms":stats([r["target_latency_ms"] for r in trials if r.get("target_latency_ms") is not None]),
+               "scans":sum(len(r.get("metrics",{}).get("scans",[])) for r in trials),
+               "content_events":{k:sum(m["kind"]==k for r in trials for m in r.get("metrics",{}).get("content",[]))
+                                 for k in ("source","direct","merged","trailing","refresh_miss")}}
+        out[group]["content_events"]={k:sum(m["kind"]==k for r in rr for m in r.get("metrics",{}).get("content",[]))
+                                      for k in ("source","direct","merged","trailing","refresh_miss")}
+        out[group]["burst_target_latency_ms"]=stats([r["target_latency_ms"] for r in rr if r["scenario"]=="burst" and r.get("target_latency_ms") is not None])
         out[group]["scan_us"]={k:stats([s["us"] for r in rr for s in r.get("metrics",{}).get("scans",[]) if s["route"]==k])
                                for k in ("java","rust","fallback")}
     return out
@@ -66,12 +79,13 @@ def main():
     p.add_argument("--corrected",action="store_true",help="Use C-active-rust-fixed.apk, balanced short confirmation")
     p.add_argument("--m51",action="store_true",help="Paired Java/Rust before-after release short benchmark")
 
+    p.add_argument("--m62",action="store_true",help="Paired Java off/on event burst test")
     p.add_argument("--soak",action="store_true",help="M6.1 paired warm-service soak")
     p.add_argument("--soak-cycles",type=int,default=6,help="Five trials per cycle per block (1..20)")
     p.add_argument("--soak-idle-seconds",type=int,default=120,help="Benign fixture dwell per block (30..300)")
     p.add_argument("--soak-budget-minutes",type=int,default=35,help="Hard device recovery bound (10..60)")
     a=p.parse_args()
-    if a.soak and (a.corrected or a.m51):p.error("choose only one experiment mode")
+    if sum((a.soak,a.corrected,a.m51,a.m62))>1:p.error("choose only one experiment mode")
     if a.soak and not (1<=a.soak_cycles<=20 and 30<=a.soak_idle_seconds<=300 and 10<=a.soak_budget_minutes<=60):
         p.error("soak settings outside safe bounds")
     if not a.approved:p.error("Explicit isolated device consent required")
@@ -88,7 +102,9 @@ def main():
         orders=("CAB","ABC","BCA")
     if a.soak:
         names=dict(soak.NAMES);orders=soak.ORDERS;instrumented=set(names)
-    fixture_name="fixture-m61.apk" if a.soak else "fixture.apk"
+    if a.m62:
+        names={"A":"J-m62-off.apk","B":"J-m62-on.apk"};orders=("AB","BA");instrumented=set(names)
+    fixture_name="fixture-m62.apk" if a.m62 else ("fixture-m61.apk" if a.soak else "fixture.apk")
     apkdir=Path(a.apk_dir);out=Path(a.output)
     out.parent.mkdir(parents=True,exist_ok=True)
     if out.exists():p.error("Refusing to overwrite report")
@@ -152,11 +168,12 @@ def main():
             "device":{"model":adb("shell","getprop","ro.product.model"),"android":adb("shell","getprop","ro.build.version.release"),
                       "sdk":adb("shell","getprop","ro.build.version.sdk")},
             "orders":list(orders),"corrected":a.corrected,"m51":a.m51,"backend_names":names,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
+    if a.m62:report.update(m62=True)
     if a.soak:report.update(soak=True,cycles_per_block=a.soak_cycles,idle_seconds_per_block=a.soak_idle_seconds,
                             watchdog_budget_minutes=a.soak_budget_minutes)
     prefix=uuid.uuid4().hex[:10]
     run_start=time.monotonic()
-    host_deadline=run_start+a.soak_budget_minutes*60-60 if a.soak else None
+    host_deadline=run_start+a.soak_budget_minutes*60-60 if a.soak else (run_start+480 if a.m62 else None)
     def save():
         report["summary"]=summarize(report["runs"],names,instrumented)
         if a.soak:report["soak_summary"]=soak.summarize_soak(report["runs"],report["blocks"])
@@ -182,6 +199,9 @@ def main():
         if row:
             r.update(cause=row[3],elapsed_ms=int(row[4]),intended=int(row[5]),wrong=int(row[6]),
                      created_ms=int(row[7]),shown_ms=int(row[8]),final_ms=int(row[9]))
+            if row[10] is not None and int(row[10])>=0 and r["cause"]=="skip":
+                r["target_added_ms"]=int(row[10])
+                r["target_latency_ms"]=r["shown_ms"]+r["elapsed_ms"]-r["target_added_ms"]
             if backend in instrumented:
                 process=pid(APP)
                 logs=adb("logcat","-d","--pid",process,"-v","brief","-s","M5Perf:I","*:S")
@@ -192,6 +212,14 @@ def main():
         if a.soak and backend in instrumented:
             issue=soak.outcome_error(r)
             if issue:raise RuntimeError("Soak acceptance: "+issue)
+        if a.m62 and backend in instrumented:
+            positive=scenario in ("normal","crowded","composite","burst")
+            expected="skip" if positive else ("transition" if scenario=="fast_transition" else "no_ad")
+            marks=r.get("metrics",{}).get("actions",[])
+            if r["cause"]!=expected or r["intended"]!=int(positive) or len(marks)!=int(positive) or any(m["route"]!="java" for m in marks):
+                raise RuntimeError("M6.2 correctness/Java route failed")
+            if scenario=="burst" and (r.get("target_latency_ms") is None or r["target_latency_ms"]<0):
+                raise RuntimeError("M6.2 target timing missing")
         return r
     touched_app=False;touched_fixture=False
     watchdog_marker=None
@@ -203,7 +231,7 @@ def main():
 
     def heartbeat():
         if host_deadline is not None and time.monotonic()>=host_deadline:
-            raise RuntimeError("Soak host deadline reached; restoring before watchdog")
+            raise RuntimeError("Host test deadline reached; restoring before watchdog")
         if watchdog_marker:
             path=shlex.quote(watchdog_marker)
             # Atomic replacement prevents the device watchdog reading a truncated
@@ -215,7 +243,7 @@ def main():
 
     def arm_watchdog():
         nonlocal watchdog_marker,watchdog_script,watchdog_pid
-        if not (a.m51 or a.soak):return
+        if not (a.m51 or a.soak or a.m62):return
         if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing isolated test without restoration failsafe")
         stem="/data/local/tmp/touchhelper-m51-"+prefix
         watchdog_marker=stem+".heartbeat";watchdog_script=stem+".sh"
@@ -300,6 +328,9 @@ def main():
             rest=(["crowded","composite","fast_transition"] if (a.corrected or a.m51) else ["normal","crowded","crowded","composite","fast_transition","noad"])
             random.Random(20261231+round_no).shuffle(rest)
             scenarios=soak.scenario_plan(round_no,a.soak_cycles) if a.soak else ["normal"]+rest
+            if a.m62:
+                tail=["crowded","composite","fast_transition","noad","burst","burst_noad","burst","burst_noad"]
+                random.Random(6200+round_no).shuffle(tail);scenarios=["normal"]+tail
             for backend in order:
                 print(f"round={round_no} backend={backend} scenarios={','.join(scenarios)}",flush=True)
                 heartbeat()

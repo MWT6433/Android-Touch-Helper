@@ -1266,4 +1266,64 @@ public class TouchHelperServiceImplTest {
         } finally {release.countDown();worker.shutdownNow();}
     }
 
+
+    @Test public void m62ServiceBurstsKeepNewestLiveSource() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.M62_CONTENT_COALESCING);
+        startSkipAdProcess();
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo leading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        leading.setText("Loading");
+        AccessibilityNodeInfo latest=AccessibilityNodeInfo.obtain(leading);
+        latest.setText("\u8df3\u8fc7");
+        shadowOf(latest).setRefreshReturnValue(true);
+        service.activeRoot=AccessibilityNodeInfo.obtain(latest);
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->leading);
+        awaitExecutor();
+        assertEquals(0,clicks.get());
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->latest);
+        awaitExecutor();
+        assertEquals("second exact subtree is deferred",0,clicks.get());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SubtreeBurstGate.INTERVAL_MS+1));
+        awaitExecutor();
+        assertEquals("latest source in same active window is clicked",1,clicks.get());
+    }
+
+    @Test public void m62ExpiredScopeAndOtherTargetDoNotReadOrClick() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.M62_CONTENT_COALESCING);
+        startSkipAdProcess();
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo leading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        leading.setText("Loading");
+        AccessibilityNodeInfo latest=AccessibilityNodeInfo.obtain(leading);
+        latest.setText("\u8df3\u8fc7");
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->leading);
+        awaitExecutor();
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->latest);
+        set(impl,"setPackages",new HashSet<>(java.util.Arrays.asList(AD_PKG,"another.allowed")));
+        AtomicInteger reads=new AtomicInteger();
+        impl.handleContentChange("another.allowed",17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->{reads.incrementAndGet();return null;});
+        assertEquals(0,reads.get());
+        impl.onAccessibilityEvent(stateChanged("com.example.other","com.example.other.Main"));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+        awaitExecutor();
+        assertEquals(0,clicks.get());
+    }
+
+    @Test public void m62TrailingCannotClickWhenActiveWindowChanged() throws Exception {
+        org.junit.Assume.assumeTrue(BuildConfig.M62_CONTENT_COALESCING);
+        startSkipAdProcess();
+        AtomicInteger clicks=new AtomicInteger();
+        AccessibilityNodeInfo leading=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+        leading.setText("Loading");
+        AccessibilityNodeInfo latest=AccessibilityNodeInfo.obtain(leading);
+        latest.setText("\u8df3\u8fc7");
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->leading);
+        awaitExecutor();
+        impl.handleContentChange(AD_PKG,17,AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE,()->latest);
+        service.activeRoot=guardedNode(AD_PKG,18,new Rect(800,100,1000,180),clicks);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+        awaitExecutor();
+        assertEquals(0,clicks.get());
+    }
+
 }

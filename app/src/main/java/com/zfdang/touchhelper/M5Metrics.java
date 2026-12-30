@@ -20,6 +20,10 @@ final class M5Metrics {
         if(BuildConfig.M5_BENCHMARK_ENABLED)
             Log.i("M5Perf","prepare route=rust at="+SystemClock.elapsedRealtime()+" us="+(elapsed(start)/1000)+" ok="+(success?1:0)+" reason="+reason);
     }
+    static void content(String kind) {
+        if(BuildConfig.M5_BENCHMARK_ENABLED)
+            Log.i("M5Perf","content kind="+kind+" at="+SystemClock.elapsedRealtime());
+    }
     static void action(String route,long start,boolean gesture) {
         if(BuildConfig.M5_BENCHMARK_ENABLED)
             Log.i("M5Perf","action route="+route+" at="+SystemClock.elapsedRealtime()+" us="+(elapsed(start)/1000)+" gesture="+(gesture?1:0));
