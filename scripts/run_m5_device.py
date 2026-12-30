@@ -2,6 +2,7 @@
 """Balanced isolated A/B/C Android release benchmark. Requires current user consent."""
 import argparse, hashlib, json, random, re, shlex, statistics, subprocess, time, uuid
 from pathlib import Path
+import m61_soak as soak
 
 ORIGINAL="com.zfdang.touchhelper"
 APP=ORIGINAL+".m0"
@@ -65,8 +66,15 @@ def main():
     p.add_argument("--corrected",action="store_true",help="Use C-active-rust-fixed.apk, balanced short confirmation")
     p.add_argument("--m51",action="store_true",help="Paired Java/Rust before-after release short benchmark")
 
+    p.add_argument("--soak",action="store_true",help="M6.1 paired warm-service soak")
+    p.add_argument("--soak-cycles",type=int,default=6,help="Five trials per cycle per block (1..20)")
+    p.add_argument("--soak-idle-seconds",type=int,default=120,help="Benign fixture dwell per block (30..300)")
+    p.add_argument("--soak-budget-minutes",type=int,default=35,help="Hard device recovery bound (10..60)")
     a=p.parse_args()
-    if not a.approved:p.error("Explicit M5 device consent required")
+    if a.soak and (a.corrected or a.m51):p.error("choose only one experiment mode")
+    if a.soak and not (1<=a.soak_cycles<=20 and 30<=a.soak_idle_seconds<=300 and 10<=a.soak_budget_minutes<=60):
+        p.error("soak settings outside safe bounds")
+    if not a.approved:p.error("Explicit isolated device consent required")
     names=dict(NAMES)
     orders=ORDERS
     instrumented={"B","C"}
@@ -78,6 +86,9 @@ def main():
     if a.corrected:
         names["C"]="C-active-rust-fixed.apk"
         orders=("CAB","ABC","BCA")
+    if a.soak:
+        names=dict(soak.NAMES);orders=soak.ORDERS;instrumented=set(names)
+    fixture_name="fixture-m61.apk" if a.soak else "fixture.apk"
     apkdir=Path(a.apk_dir);out=Path(a.output)
     out.parent.mkdir(parents=True,exist_ok=True)
     if out.exists():p.error("Refusing to overwrite report")
@@ -122,7 +133,7 @@ def main():
             if m:allowed[k]=m[1]
         return allowed
     apks={}
-    for name,pkg in [(v,APP) for v in names.values()]+[("fixture.apk",FIXTURE)]:
+    for name,pkg in [(v,APP) for v in names.values()]+[(fixture_name,FIXTURE)]:
         path=apkdir/name
         badging=subprocess.check_output([a.aapt2,"dump","badging",str(path)],text=True,encoding="utf-8",errors="replace")
         if f"package: name='{pkg}'" not in badging or "application-debuggable" in badging:
@@ -132,14 +143,26 @@ def main():
     before=services()
     if any(x.startswith(APP+"/") for x in before):raise RuntimeError("Test service already present")
     others=[x for x in before if not is_own(x)]
-    report={"scope":"isolated synthetic equal release-build A/B/C; no real app/battery claim",
+    def set_lab_services(items):
+        if a.soak and set(x for x in services() if not is_own(x))!=set(others):
+            raise RuntimeError("Unrelated accessibility services changed; stop without overwriting them")
+        set_services(items)
+    report={"scope":"isolated synthetic warm-service Java/Rust soak; no real app/battery claim" if a.soak else
+                    "isolated synthetic equal release-build "+" / ".join(names)+"; no real app/battery claim",
             "device":{"model":adb("shell","getprop","ro.product.model"),"android":adb("shell","getprop","ro.build.version.release"),
                       "sdk":adb("shell","getprop","ro.build.version.sdk")},
             "orders":list(orders),"corrected":a.corrected,"m51":a.m51,"backend_names":names,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
+    if a.soak:report.update(soak=True,cycles_per_block=a.soak_cycles,idle_seconds_per_block=a.soak_idle_seconds,
+                            watchdog_budget_minutes=a.soak_budget_minutes)
     prefix=uuid.uuid4().hex[:10]
+    run_start=time.monotonic()
+    host_deadline=run_start+a.soak_budget_minutes*60-60 if a.soak else None
     def save():
         report["summary"]=summarize(report["runs"],names,instrumented)
-        out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+        if a.soak:report["soak_summary"]=soak.summarize_soak(report["runs"],report["blocks"])
+        tmp=out.with_name(out.name+".tmp")
+        tmp.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+        tmp.replace(out)
     def trial(backend,scenario,round_no,idx,cold=False):
         heartbeat()
         token=f"{prefix}-{backend}-{round_no}-{idx}"
@@ -166,25 +189,33 @@ def main():
         report["runs"].append(r);save()
         print(json.dumps({k:v for k,v in r.items() if k not in ("metrics","created_ms","shown_ms","final_ms")}),flush=True)
         if r["cause"]=="missing_marker" or r["wrong"]!=0:raise RuntimeError("Failed fixture marker or wrong click; stop and restore")
+        if a.soak and backend in instrumented:
+            issue=soak.outcome_error(r)
+            if issue:raise RuntimeError("Soak acceptance: "+issue)
         return r
     touched_app=False;touched_fixture=False
     watchdog_marker=None
     watchdog_script=None
     def heartbeat():
+        if host_deadline is not None and time.monotonic()>=host_deadline:
+            raise RuntimeError("Soak host deadline reached; restoring before watchdog")
         if watchdog_marker:
-            adb("shell","date +%s > "+shlex.quote(watchdog_marker))
+            path=shlex.quote(watchdog_marker)
+            # Never recreate a watchdog marker that expired or was otherwise removed.
+            adb("shell","test -f "+path+" && date +%s > "+path)
+
     def arm_watchdog():
         nonlocal watchdog_marker,watchdog_script
-        if not a.m51:return
-        if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing M5.1 without restoration failsafe")
+        if not (a.m51 or a.soak):return
+        if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing isolated test without restoration failsafe")
         stem="/data/local/tmp/touchhelper-m51-"+prefix
         watchdog_marker=stem+".heartbeat";watchdog_script=stem+".sh"
         source=Path(__file__).with_name("m51_restore_watchdog.sh").read_text(encoding="utf-8")
         adb("shell","printf %s "+shlex.quote(source)+" > "+shlex.quote(watchdog_script))
         adb("shell","sh -n "+shlex.quote(watchdog_script))
-        heartbeat()
+        adb("shell","date +%s > "+shlex.quote(watchdog_marker))
         original_on="1" if any(x.startswith(ORIGINAL+"/") for x in before) else "0"
-        launch="nohup sh "+shlex.quote(watchdog_script)+" "+shlex.quote(watchdog_marker)+" "+shlex.quote(watchdog_script)+" "+original_on+" </dev/null >/dev/null 2>&1 & echo $!"
+        launch="nohup sh "+shlex.quote(watchdog_script)+" "+shlex.quote(watchdog_marker)+" "+shlex.quote(watchdog_script)+" "+original_on+" "+str(a.soak_budget_minutes*60 if a.soak else 540)+" </dev/null >/dev/null 2>&1 & echo $!"
         watch_pid=adb("shell",launch)
         if not re.fullmatch(r"\d+",watch_pid):raise RuntimeError("Watchdog launch failed")
         adb("shell","kill -0 "+watch_pid)
@@ -205,18 +236,60 @@ def main():
             time.sleep(1)
         raise RuntimeError("Watchdog exit could not be verified")
 
+    def sample(process, phase):
+        heartbeat()
+        stable=pid(APP)==process
+        data={"elapsed_s":round(time.monotonic()-run_start,3),"phase":phase,
+              "pid_stable":stable,"ticks":cpu_ticks(process) if stable else None,
+              "pss_kib":pss(),"battery":battery()}
+        return data
+
+    def require_sample(data):
+        if not data["pid_stable"]:raise RuntimeError("Soak service PID changed")
+        temp=data["battery"].get("temperature")
+        if temp is not None and float(temp)>=420:raise RuntimeError("Soak battery temperature reached 42C")
+
+    def device_ms():
+        return int(float(adb("shell","cat","/proc/uptime").split()[0])*1000)
+
+    def idle_dwell(block,process,last_trial):
+        # Last no-ad trial remains visible and keeps display awake: no real app is opened.
+        fixture_process=pid(FIXTURE)
+        token=f"{prefix}-{block['backend']}-{block['round']}-{last_trial['index']}"
+        start=sample(process,"idle_start");block["samples"].append(start);save();require_sample(start)
+        start_ms=device_ms()
+        until=time.monotonic()+a.soak_idle_seconds
+        while time.monotonic()<until:
+            heartbeat()
+            time.sleep(min(30,max(0,until-time.monotonic())))
+            snap=sample(process,"idle");block["samples"].append(snap);save();require_sample(snap)
+        end_ms=device_ms()
+        end=block["samples"][-1]
+        block["idle"]=soak.interval(start,end)
+        if pid(FIXTURE)!=fixture_process:raise RuntimeError("Idle fixture process changed")
+        logs=adb("logcat","-d","--pid",fixture_process,"-v","brief","-s","M0Fixture:I","*:S")
+        if not any(m[1]==token for m in FINAL.finditer(logs)):raise RuntimeError("Idle fixture marker lost")
+        if re.search(r"trial="+re.escape(token)+r" scenario=noad event=WRONG\b",logs):
+            raise RuntimeError("Wrong tap during idle fixture")
+        logs=adb("logcat","-d","--pid",process,"-v","brief","-s","M5Perf:I","*:S")
+        metrics=parse_metrics(logs,start_ms,end_ms)
+        block["idle_scans"]=len(metrics["scans"])
+        block["idle_actions"]=len(metrics["actions"])
+        save()
+        if metrics["actions"]:raise RuntimeError("Action marker during idle fixture")
+
     try:
         arm_watchdog()
         touched_fixture=True
-        if "Success" not in adb("install",str(apkdir/"fixture.apk"),timeout=90):raise RuntimeError("Fixture install failed")
-        set_services(others)
+        if "Success" not in adb("install",str(apkdir/fixture_name),timeout=90):raise RuntimeError("Fixture install failed")
+        set_lab_services(others)
         for idx,scenario in enumerate(("normal","crowded","fast_transition")):
             r=trial("OFF",scenario,0,idx)
             if r["intended"] or r["cause"]!=("transition" if scenario=="fast_transition" else "timeout"):raise RuntimeError("OFF control invalid")
         for round_no,order in enumerate(orders,1):
             rest=(["crowded","composite","fast_transition"] if (a.corrected or a.m51) else ["normal","crowded","crowded","composite","fast_transition","noad"])
             random.Random(20261231+round_no).shuffle(rest)
-            scenarios=["normal"]+rest
+            scenarios=soak.scenario_plan(round_no,a.soak_cycles) if a.soak else ["normal"]+rest
             for backend in order:
                 print(f"round={round_no} backend={backend} scenarios={','.join(scenarios)}",flush=True)
                 heartbeat()
@@ -228,26 +301,44 @@ def main():
                 if "Error" in launch or "Exception" in launch:raise RuntimeError("Lab launch failed")
                 adb("shell","input","keyevent","KEYCODE_HOME")
                 time.sleep(.5)
-                set_services(others+[COMPONENT]);time.sleep(2)
+                set_lab_services(others+[COMPONENT]);time.sleep(2)
                 process=pid(APP)
                 block={"backend":backend,"round":round_no,"battery_before":battery(),
                        "cpu_ticks_before":cpu_ticks(process),"pss_before_kib":pss()}
                 first=len(report["runs"])
-                for i,scenario in enumerate(scenarios):trial(backend,scenario,round_no,i,i==0)
+                if a.soak:
+                    block["samples"]=[sample(process,"active_start")]
+                    report["blocks"].append(block);save();require_sample(block["samples"][0])
+                for i,scenario in enumerate(scenarios):
+                    last_trial=trial(backend,scenario,round_no,i,i==0)
+                    if a.soak:
+                        if pid(APP)!=process:raise RuntimeError("Service restarted during active trials")
+                        if (i+1)%5==0:
+                            snap=sample(process,"active");block["samples"].append(snap);save();require_sample(snap)
+                if a.soak:
+                    block["active"]=soak.interval(block["samples"][0],block["samples"][-1])
+                    idle_dwell(block,process,last_trial)
                 adb("shell","input","keyevent","KEYCODE_HOME");adb("shell","am","force-stop",FIXTURE);time.sleep(1)
                 end_process=pid(APP)
                 block["process_stable"]=process==end_process
                 block.update(cpu_ticks_after=cpu_ticks(end_process),pss_after_kib=pss(),battery_after=battery())
                 block["positive_success"]=sum(r["cause"]=="skip" for r in report["runs"][first:])
-                report["blocks"].append(block);save()
-                set_services(others)
+                if not a.soak:report["blocks"].append(block)
+                save()
+                set_lab_services(others)
                 if "Success" not in adb("uninstall",APP):raise RuntimeError("Test uninstall failed")
                 touched_app=False
                 if not block["positive_success"]:raise RuntimeError("No positive success in block")
+                if a.soak and not block["process_stable"]:raise RuntimeError("Service process changed during block")
                 if ((a.corrected and backend=="C") or (a.m51 and backend in ("C","D"))) and not any(
                     marker["route"]=="rust" for r in report["runs"][first:] for marker in r.get("metrics",{}).get("actions",[])):
                     raise RuntimeError("Corrected C still produced no Rust action marker; stop and diagnose")
         report["completed"]=True
+    except BaseException as fault:
+        report["failure_kind"]=type(fault).__name__
+        # Do not serialize subprocess commands/errors containing the device serial.
+        if type(fault) is RuntimeError:report["failure_reason"]=str(fault)
+        raise
     finally:
         try:
             live=services()
@@ -266,7 +357,7 @@ def main():
                 if report["restored"] and report["removed"]:disarm_watchdog()
             finally:
                 save()
-            print(json.dumps({"summary":report["summary"],"restored":report["restored"],"removed":report["removed"],
+            print(json.dumps({"summary":report.get("soak_summary",report["summary"]),"restored":report["restored"],"removed":report["removed"],
                                     "completed":report.get("completed",False)},indent=2),flush=True)
             if not report["restored"] or not report["removed"]:raise RuntimeError("Restoration incomplete")
 

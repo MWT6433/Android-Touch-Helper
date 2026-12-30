@@ -43,10 +43,10 @@ public final class FixtureActivity extends Activity {
             renderHome();
         } else {
             title("M0 SPLASH");
-            Button harmless = button("Read details", () -> wrong++);
+            Button harmless = button("Read details", this::onWrong);
             root.addView(harmless);
             if (scenario.equals("decoy")) {
-                root.addView(button("Long information about how to " + SKIP + " this text, not an ad control", () -> wrong++));
+                root.addView(button("Long information about how to " + SKIP + " this text, not an ad control", this::onWrong));
             } else if (scenario.equals("composite")) {
                 LinearLayout target = new LinearLayout(this);
                 target.setOrientation(LinearLayout.HORIZONTAL); target.setGravity(Gravity.CENTER);
@@ -98,16 +98,17 @@ public final class FixtureActivity extends Activity {
     private Button button(String text, Runnable action) {
         Button b = new Button(this); b.setText(text); b.setAllCaps(false); b.setOnClickListener(v -> action.run()); return b;
     }
+    private void onWrong() { wrong++; emit("WRONG", "wrong=" + wrong); }
     private void onSkip() {
-        if (cause != null) { wrong++; return; }
+        if (cause != null) { onWrong(); return; }
         intended++;
         emit("CLICK", "intended=" + intended);
         if (!scenario.equals("sticky")) dismiss("skip");
     }
     private void renderHome() {
         root.removeAllViews(); title("M0 HOME");
-        root.addView(button("Read details", () -> wrong++));
-        root.addView(button("Continue", () -> wrong++));
+        root.addView(button("Read details", this::onWrong));
+        root.addView(button("Continue", this::onWrong));
     }
     private void dismiss(String reason) {
         if (cause != null) return;

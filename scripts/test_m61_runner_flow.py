@@ -1,0 +1,139 @@
+"""End-to-end runner control-flow tests; no adb or device is ever invoked."""
+import contextlib
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import run_m5_device as runner
+
+class FakeLab:
+    def __init__(self, fault=None):
+        self.fault=fault
+        self.clock=100.
+        self.original=runner.ORIGINAL+"/com.zfdang.touchhelper.TouchHelperService"
+        self.other="example.other/.Service"
+        self.services=[self.original,self.other]
+        self.packages={runner.ORIGINAL}
+        self.route=None
+        self.marker=False
+        self.token=self.scenario=None
+        self.started=0
+        self.fpid=200
+    def monotonic(self):return self.clock
+    def sleep(self,seconds):self.clock+=seconds
+    def run(self,args,**kw):
+        assert args[:5]==["fake-adb","-s","fake-device","shell","pm"],args
+        assert args[5]=="path",args
+        pkg=args[6]
+        return subprocess.CompletedProcess(args,0 if pkg in self.packages else 1,
+                                           "package:synthetic.apk" if pkg in self.packages else "","")
+    def check(self,args,**kw):
+        if args[0]=="fake-aapt":
+            name=Path(args[-1]).name
+            pkg=runner.FIXTURE if name=="fixture-m61.apk" else runner.APP
+            return f"package: name='{pkg}'"
+        assert args[:3]==["fake-adb","-s","fake-device"],args
+        cmd=args[3:]
+        self.clock+=.02
+        if cmd[0]=="install":
+            name=Path(cmd[1]).name
+            pkg=runner.FIXTURE if name=="fixture-m61.apk" else runner.APP
+            self.packages.add(pkg)
+            if pkg==runner.APP:self.route="rust" if name.startswith("C-") else "java"
+            return "Success"
+        if cmd[0]=="uninstall":
+            self.packages.remove(cmd[1])
+            return "Success"
+        if cmd[0]=="logcat":
+            positive=self.scenario in ("normal","crowded","composite")
+            on=runner.COMPONENT in self.services
+            intended=int(positive and on)
+            cause="skip" if intended else {"noad":"no_ad","fast_transition":"transition"}.get(self.scenario,"timeout")
+            start=int(self.started*1000)
+            if "M0Fixture:I" in cmd:
+                out=f"trial={self.token} scenario={self.scenario} event=FINAL cause={cause} elapsed_ms=100 intended={intended} wrong=0 created_ms={start} shown_ms={start+1} final_ms={start+200}"
+                if self.fault=="late_wrong" and self.scenario=="noad" and self.clock-self.started>25:
+                    out+=f"\ntrial={self.token} scenario=noad event=WRONG wrong=1"
+                return out
+            assert "M5Perf:I" in cmd
+            if not intended:return ""
+            route="fallback" if self.fault=="fallback" else self.route
+            return f"action route={route} at={start+50} us=20 gesture=0"
+        assert cmd[0]=="shell",cmd
+        x=cmd[1:]
+        k=x[0]
+        if k=="getprop":return "fake-model" if x[1]=="ro.product.model" else "36"
+        if x[:2]==["settings","get"]:return ":".join(self.services)
+        if k.startswith("settings put secure "):
+            self.services=k.split(" ")[-1].strip("'").split(":");return ""
+        if k.startswith("command -v nohup"):return "/system/bin/nohup"
+        if k.startswith(("printf %s","sh -n","kill -0")):return ""
+        if k.startswith("date +%s"):self.marker=True;return ""
+        if k.startswith("test -f "):
+            if not self.marker:raise RuntimeError("marker missing")
+            return ""
+        if k.startswith("nohup sh "):
+            assert " 600 " in k
+            return "777"
+        if k.startswith("rm -f "):self.marker=False;return ""
+        if k.startswith("if [ -e "):return "no" if not self.marker else "yes"
+        if k=="pidof":return str(self.fpid if x[1]==runner.FIXTURE else 100)
+        if x[:2]==["cat","/proc/uptime"]:return f"{self.clock:.2f} 0"
+        if k=="cat" and x[1].endswith("/stat"):
+            return "100 (lab) "+" ".join(["S"]+["0"]*10+[str(int(self.clock*2)),"0"]+["0"]*5)
+        if x[:2]==["dumpsys","meminfo"]:return "TOTAL PSS: 51000"
+        if x[:2]==["dumpsys","battery"]:return "temperature: 290\nlevel: 79\nUSB powered: true"
+        if k=="input":return ""
+        if x[:2]==["am","force-stop"]:return ""
+        if x[:2]==["am","start"]:
+            if "--es" in x:
+                self.token=x[x.index("trial")+1];self.scenario=x[x.index("scenario")+1]
+                self.fpid+=1; self.started=self.clock
+            return "Status: ok"
+        raise AssertionError(cmd)
+
+class RunnerFlow(unittest.TestCase):
+    def execute(self,fault=None):
+        lab=FakeLab(fault)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in ("B-m51-java.apk","C-m51-rust.apk","fixture-m61.apk"):(root/name).write_bytes(b"fiction")
+            out=root/"report.json"
+            cli=["runner","--adb","fake-adb","--serial","fake-device","--aapt2","fake-aapt",
+                 "--apk-dir",tmp,"--output",str(out),"--approved","--soak","--soak-cycles","1",
+                 "--soak-idle-seconds","30","--soak-budget-minutes","10"]
+            with patch.object(runner.sys if hasattr(runner,"sys") else __import__("sys"),"argv",cli), \
+                 patch.object(runner.subprocess,"check_output",lab.check), \
+                 patch.object(runner.subprocess,"run",lab.run), \
+                 patch.object(runner.time,"monotonic",lab.monotonic), \
+                 patch.object(runner.time,"sleep",lab.sleep), contextlib.redirect_stdout(io.StringIO()):
+                if fault:
+                    with self.assertRaises(RuntimeError):runner.main()
+                else:runner.main()
+            report=json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(lab.packages,{runner.ORIGINAL})
+            self.assertEqual(set(lab.services),{lab.original,lab.other})
+            self.assertFalse(lab.marker)
+            self.assertTrue(report["restored"] and report["removed"] and report["watchdog_disarmed"])
+            return report
+    def test_complete(self):
+        r=self.execute()
+        self.assertTrue(r["completed"])
+        self.assertEqual(len(r["runs"]),23)
+        self.assertEqual(len(r["blocks"]),4)
+        self.assertEqual(r["soak_summary"]["J"]["passed"],10)
+        self.assertEqual(r["soak_summary"]["R"]["passed"],10)
+        self.assertEqual(r["soak_summary"]["R"]["stable_blocks"],2)
+    def test_failed_route_restores(self):
+        r=self.execute("fallback")
+        self.assertFalse(r.get("completed",False))
+        self.assertLess(len(r["runs"]),23)
+    def test_late_wrong_restores(self):
+        r=self.execute("late_wrong")
+        self.assertFalse(r.get("completed",False))
+        self.assertEqual(len(r["runs"]),8)
+
+if __name__=="__main__":unittest.main()

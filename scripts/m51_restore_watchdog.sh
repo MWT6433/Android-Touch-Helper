@@ -3,12 +3,15 @@
 marker="$1"
 self="$2"
 original_was_on="$3"
+max_seconds=${4:-540}
+case "$max_seconds" in ''|*[!0-9]*) exit 2;; esac
+if [ "$max_seconds" -lt 540 ] || [ "$max_seconds" -gt 3600 ]; then exit 2; fi
 started=$(date +%s)
 while [ -f "$marker" ]; do
     last=$(cat "$marker" 2>/dev/null)
     now=$(date +%s)
     case "$last" in ''|*[!0-9]*) last="$started";; esac
-    if [ $((now-last)) -ge 120 ] || [ $((now-started)) -ge 540 ]; then
+    if [ $((now-last)) -ge 120 ] || [ $((now-started)) -ge "$max_seconds" ]; then
         raw=$(settings get secure enabled_accessibility_services)
         restored=""
         found=0
