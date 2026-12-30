@@ -1,0 +1,6 @@
+{
+  "scope": "real host JNI, synthetic states only",
+  "checks": 20,
+  "jni_checker": "pass",
+  "result": "M4 actual JNI checks=20"
+}

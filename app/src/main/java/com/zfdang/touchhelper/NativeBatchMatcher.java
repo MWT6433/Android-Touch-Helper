@@ -46,6 +46,8 @@ final class NativeBatchMatcher implements AutoCloseable {
     private final RuleEvaluator.KeywordMatcher javaKeywords;
     private final RustNativeBridge.Binding binding;
     private long handle;
+    private String initStatus="no_binding";
+    String initStatus(){return initStatus;}
 
     NativeBatchMatcher(List<String> keywords, Collection<PackageWidgetDescription> widgets,
                        String excluded, RustNativeBridge.Binding binding) {
@@ -59,9 +61,22 @@ final class NativeBatchMatcher implements AutoCloseable {
         this.binding = binding;
         if (binding != null) {
             try {
-                if (binding.abi() == ABI) handle = binding.create(encodeRules());
+                initStatus="abi";
+                if (binding.abi() == ABI) {
+                    initStatus="encode";
+                    byte[] encoded=encodeRules();
+                    initStatus="create";
+                    handle=binding.create(encoded);
+                    if(handle>0)initStatus="ok";
+                }
                 if (handle < 0) handle = 0;
-            } catch (LinkageError | RuntimeException ignored) {
+            } catch (LinkageError | RuntimeException error) {
+                if("encode".equals(initStatus)) {
+                    String m=error.getMessage();
+                    if("incompatible runtime case semantics".equals(m))initStatus="probe_mismatch";
+                    else if("runtime simple fold not representable".equals(m))initStatus="fold_mismatch";
+                    else if("unsupported separator profile".equals(m))initStatus="separator_profile";
+                }
                 handle = 0;
             }
         }
@@ -183,6 +198,10 @@ final class NativeBatchMatcher implements AutoCloseable {
     private static final class RuntimeProfile {
         final int[] separators, fold;
         private static RuntimeProfile cached;
+        // Release R8 may fold equalsIgnoreCase on two constant strings with desktop
+        // Unicode semantics, while ART has different supplementary behavior.
+        // Volatile reads force the probe to use the actual runtime's comparisons.
+        private static volatile int probeUpper=0x10400,probeLower=0x10428;
         RuntimeProfile(int[] separators, int[] fold) { this.separators=separators; this.fold=fold; }
 
         static synchronized RuntimeProfile get() {
@@ -198,7 +217,7 @@ final class NativeBatchMatcher implements AutoCloseable {
 
             // Android ART compares supplementary UTF-16 surrogates without case folding;
             // JDK 17 regionMatches uses codepoints. Probe the actual runtime, not SDK name.
-            String upper="\ud801\udc00",lower="\ud801\udc28";
+            String upper=new String(Character.toChars(probeUpper)),lower=new String(Character.toChars(probeLower));
             boolean supplementary = SkipAdRules.containsIgnoreCase(upper,lower);
             if(supplementary!=upper.equalsIgnoreCase(lower))throw new IllegalArgumentException("incompatible runtime case semantics");
             ArrayList<Integer> fold=new ArrayList<>();

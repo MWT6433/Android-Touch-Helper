@@ -38,10 +38,17 @@ final class NodeScanner {
         if(nativeFailed==session||!guard.current())return null;
         if(active!=null&&active.matches(session,guard,ks,ws,byKeyword))return active;
         closeNative();
+        long prep=M5Metrics.start();
         try {
             active=new RustActiveScan(session,guard,ks,ws,keywords,widgets,byKeyword,SelfPackageName);
+            M5Metrics.prepare(prep,true,"ok");
             return active;
         } catch(RuntimeException|LinkageError e) {
+            String reason=e.getMessage();
+            if(!java.util.Arrays.asList("no_binding","abi","encode","create","probe_mismatch","fold_mismatch","separator_profile","invalid state reply","invalid state reply header","trailing state reply").contains(reason))
+                reason="other";
+            if(reason.contains(" "))reason="session_reply";
+            M5Metrics.prepare(prep,false,reason);
             nativeFailed=session;RustActiveScan.fallbacks.incrementAndGet();
             return null;
         }
@@ -80,7 +87,7 @@ final class NodeScanner {
             widgets=M4Rules.widgets(widgets,guard.pkg,guard.activity);
             if(widgets.isEmpty())widgets=null;
             keywords=byKeyword?ruleEvaluator.compileKeywords(safe):null;
-            RustActiveScan nativeScan=active(session,guard,original,originalWidgets,safe,widgets,byKeyword);
+            RustActiveScan nativeScan=BuildConfig.RUST_ACTIVE_ENABLED?active(session,guard,original,originalWidgets,safe,widgets,byKeyword):null;
             if(nativeScan!=null) {
                 // On failure, never replay an already-issued action in the same traversal.
                 // A subsequent fresh traversal falls back to the guarded Java implementation.
@@ -112,6 +119,7 @@ final class NodeScanner {
         AccessibilityNodeInfo keywordCandidate = null;
         boolean handled = false;
         int visited = 0;
+        long scanStart=M5Metrics.start();
         try {
             while (running.getAsBoolean() && sessionSupplier.get() == session && (guard==null||guard.current())) {
                 AccessibilityNodeInfo node = queue.poll();
@@ -160,6 +168,7 @@ final class NodeScanner {
                 AccessibilityNodes.recycle(node);
             }
             if (shadow != null) shadow.close();
+            if(guard!=null) M5Metrics.scan(BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java",scanStart,visited,0,0,"complete");
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "traversal visited " + visited + " nodes");
             }
@@ -283,7 +292,7 @@ final class NodeScanner {
             return false;
         };
         if(guard==null) actionExecutor.clickNode(node,bounds,false,"正在根据关键字跳过广告...",session,recheck);
-        else actionExecutor.clickGuarded(node,false,"Keyword M4 fallback",session,recheck,guard);
+        else actionExecutor.clickGuarded(node,false,"Keyword M4 fallback",session,recheck,guard,BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java");
     }
 
     /**
@@ -319,7 +328,7 @@ final class NodeScanner {
         };
         ClickResult result=guard==null
                 ? actionExecutor.clickNode(node,bounds,e.onlyClick,"正在根据控件跳过广告...",session,recheck)
-                : actionExecutor.clickGuarded(node,e.onlyClick,"Widget M4 fallback",session,recheck,guard);
+                : actionExecutor.clickGuarded(node,e.onlyClick,"Widget M4 fallback",session,recheck,guard,BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java");
         if (result == ClickResult.NONE) {
             // already handled in this process (or not clickable right now), keep looking
             return false;

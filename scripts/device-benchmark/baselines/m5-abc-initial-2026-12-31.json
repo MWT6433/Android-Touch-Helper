@@ -1,0 +1,354 @@
+{
+  "scope": "isolated synthetic equal release-build A/B/C; no real app/battery claim",
+  "device": {
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36"
+  },
+  "orders": [
+    "ABC",
+    "BCA",
+    "CAB"
+  ],
+  "apks": {
+    "A-original.apk": {
+      "sha256": "62c33c6e22f01c85ba6279e1a9f74738c92d75a0c58b6565848664cbd53001eb",
+      "bytes": 2058006
+    },
+    "B-guarded-java.apk": {
+      "sha256": "bb378d4dba83a9da2b6d7e332e2465020b16f8e06ab2728d2153ee1fb7d66f97",
+      "bytes": 2062102
+    },
+    "C-active-rust.apk": {
+      "sha256": "9e1103fa4bb545948fd31532d1f5b4521d359bdffecf9f3e6bbbfaf590157f8c",
+      "bytes": 3315637
+    },
+    "fixture.apk": {
+      "sha256": "0c4595afcee593591b477b561041407bfa69c74588cb015f60b06e1966fa07f5",
+      "bytes": 12867
+    }
+  },
+  "runs": [
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8006,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841288516,
+      "shown_ms": 1841288595,
+      "final_ms": 1841298211
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8004,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841299343,
+      "shown_ms": 1841299422,
+      "final_ms": 1841309033
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 2,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 49,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841309952,
+      "shown_ms": 1841310110,
+      "final_ms": 1841311764
+    }
+  ],
+  "blocks": [],
+  "restored": true,
+  "removed": true,
+  "summary": {
+    "A": {
+      "trials": 0,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 0,
+      "positive_total": 0,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": null,
+      "first_normal_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scenarios": {
+        "normal": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "crowded": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "B": {
+      "trials": 0,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 0,
+      "positive_total": 0,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scenarios": {
+        "normal": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "crowded": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "C": {
+      "trials": 0,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 0,
+      "positive_total": 0,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 0,
+        "median": null,
+        "min": null,
+        "max": null
+      },
+      "scenarios": {
+        "normal": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "crowded": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "composite": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "fast_transition": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 0,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  },
+  "failure": "Initial OFF controls passed; Android immediately discarded newly installed/stopped test app accessibility enablement. Original service restored; no A/B/C measured."
+}

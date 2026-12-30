@@ -21,17 +21,18 @@ public final class FixtureActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String trial, scenario;
     private LinearLayout root;
-    private long shownAt = -1, dismissalMs = -1;
+    private long shownAt = -1, dismissalMs = -1, createdAt;
     private int intended, wrong;
     private String cause;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        createdAt=SystemClock.elapsedRealtime();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         trial = getIntent().getStringExtra("trial");
         scenario = getIntent().getStringExtra("scenario");
         if (trial == null || !trial.matches("[A-Za-z0-9_.-]{1,64}") || scenario == null ||
-                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition")) {
+                !scenario.matches("normal|composite|sticky|noad|decoy|transition|fast_transition|crowded")) {
             finish(); return;
         }
         root = new LinearLayout(this);
@@ -57,6 +58,20 @@ public final class FixtureActivity extends Activity {
                 }
                 root.addView(target, new LinearLayout.LayoutParams(-2, -2));
             } else {
+                if(scenario.equals("crowded")) {
+                    // Deterministic visible grid of 64 neutral labels, target last.
+                    for(int row=0;row<8;row++) {
+                        LinearLayout line=new LinearLayout(this);line.setOrientation(LinearLayout.HORIZONTAL);
+                        for(int col=0;col<8;col++) {
+                            TextView cell=new TextView(this);
+                            cell.setText("N"+row+col);
+                            cell.setTextSize(12);
+                            cell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                            line.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
+                        }
+                        root.addView(line,new LinearLayout.LayoutParams(-1,-2));
+                    }
+                }
                 root.addView(button(SKIP + " 5s", this::onSkip));
             }
         }
@@ -100,7 +115,7 @@ public final class FixtureActivity extends Activity {
         renderHome();
         // Observe the HOME screen for late/wrong taps before reporting the outcome.
         handler.postDelayed(() -> emit("FINAL", "cause=" + cause + " elapsed_ms=" + dismissalMs +
-                " intended=" + intended + " wrong=" + wrong), 1600);
+                " intended=" + intended + " wrong=" + wrong + " created_ms="+createdAt+" shown_ms="+shownAt+" final_ms="+SystemClock.elapsedRealtime()), 1600);
     }
     private void emit(String event, String details) {
         Log.i(TAG, "trial=" + trial + " scenario=" + scenario + " event=" + event + " " + details);

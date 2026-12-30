@@ -104,7 +104,7 @@ public class TouchHelperServiceImpl {
     private final AtomicLong foregroundGeneration=new AtomicLong();
     private volatile long sessionDeadline;
     private void invalidateForeground() {
-        if(BuildConfig.RUST_ACTIVE_ENABLED) foregroundGeneration.incrementAndGet();
+        if(BuildConfig.GUARDED_SCAN_ENABLED) foregroundGeneration.incrementAndGet();
     }
     private final ScanScheduler scanScheduler = new ScanScheduler(() -> taskExecutorService,
             () -> receiverHandler, () -> skipAdRunning, this::iterateNodesToSkipAd, this::rescanActiveWindow, foregroundGeneration::get);
@@ -208,7 +208,7 @@ public class TouchHelperServiceImpl {
     private void refreshCustomizedRules() {
         invalidateForeground();
         mapPackageWidgets = snapshotWidgets(mSetting.getPackageWidgets());
-        if(BuildConfig.RUST_ACTIVE_ENABLED) setTargetedWidgets=mapPackageWidgets.get(currentPackageName);
+        if(BuildConfig.GUARDED_SCAN_ENABLED) setTargetedWidgets=mapPackageWidgets.get(currentPackageName);
         Map<String, PackagePositionDescription> positions = mSetting.getPackagePositions();
         mapPackagePositions = positions == null ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new HashMap<>(positions));
@@ -416,7 +416,7 @@ public class TouchHelperServiceImpl {
                         skipAdByActivityPosition = false;
 
                         final PackagePositionDescription packagePositionDescription = mapPackagePositions.get(currentPackageName);
-                        if (packagePositionDescription != null && BuildConfig.RUST_ACTIVE_ENABLED) {
+                        if (packagePositionDescription != null && BuildConfig.GUARDED_SCAN_ENABLED) {
                             scheduleGuardedPosition(packagePositionDescription);
                         } else if (packagePositionDescription != null) {
                             ShowToastInIntentService("正在根据位置跳过广告...");
@@ -552,7 +552,7 @@ public class TouchHelperServiceImpl {
         iterateNodesToSkipAd(root,widgets,byKeyword,foregroundGeneration.get());
     }
     private void iterateNodesToSkipAd(AccessibilityNodeInfo root, Set<PackageWidgetDescription> widgets, boolean byKeyword,long epoch) {
-        if(!BuildConfig.RUST_ACTIVE_ENABLED){nodeScanner.scan(root,widgets,byKeyword,null);return;}
+        if(!BuildConfig.GUARDED_SCAN_ENABLED){nodeScanner.scan(root,widgets,byKeyword,null);return;}
         if(root==null)return;
         LiveTarget guard;
         boolean accepted=false;
@@ -675,9 +675,9 @@ public class TouchHelperServiceImpl {
             Log.d(TAG, "Start Skip-ad process");
         }
         invalidateForeground();
-        if(BuildConfig.RUST_ACTIVE_ENABLED)nodeScanner.closeNative();
+        if(BuildConfig.GUARDED_SCAN_ENABLED)nodeScanner.closeNative();
         session = new ClickSession();
-        if(BuildConfig.RUST_ACTIVE_ENABLED)sessionDeadline=SystemClock.uptimeMillis()+mSetting.getSkipAdDuration()*1000L;
+        if(BuildConfig.GUARDED_SCAN_ENABLED)sessionDeadline=SystemClock.uptimeMillis()+mSetting.getSkipAdDuration()*1000L;
         skipAdRunning = true;
         skipAdByActivityPosition = true;
         skipAdByActivityWidget = true;
@@ -707,7 +707,7 @@ public class TouchHelperServiceImpl {
     private void stopSkipAdProcessInner() {
         invalidateForeground();
         skipAdRunning = false;
-        if(BuildConfig.RUST_ACTIVE_ENABLED)nodeScanner.closeNative();
+        if(BuildConfig.GUARDED_SCAN_ENABLED)nodeScanner.closeNative();
         skipAdByActivityPosition = false;
         skipAdByActivityWidget = false;
         skipAdByKeyword = false;
@@ -763,6 +763,7 @@ public class TouchHelperServiceImpl {
         }
         // publish the new sets atomically for the event thread
         this.setIMEApps = setIMEApps;
+        if(BuildConfig.M5_BENCHMARK_ENABLED)setPackages.retainAll(Collections.singleton("com.zfdang.touchhelper.m0fixture"));
         this.setPackages = setPackages;
     }
 

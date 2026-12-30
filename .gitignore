@@ -78,3 +78,7 @@ lint/tmp/
 .omc/
 .DS_Store
 scripts/output/
+
+# Python benchmark cache
+__pycache__/
+*.pyc

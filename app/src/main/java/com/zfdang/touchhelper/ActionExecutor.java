@@ -185,6 +185,11 @@ final class ActionExecutor {
      */
     ClickResult clickGuarded(AccessibilityNodeInfo node, boolean gestureOnly, String toast,
                              ClickSession session, Recheck rule, LiveTarget guard) {
+        return clickGuarded(node,gestureOnly,toast,session,rule,guard,"java");
+    }
+    ClickResult clickGuarded(AccessibilityNodeInfo node, boolean gestureOnly, String toast,
+                             ClickSession session, Recheck rule, LiveTarget guard,String route) {
+        long actionStart=M5Metrics.start();
         if (!guard.validate(node,rule)) return ClickResult.NONE;
         String key=clickKey(node);
         if (!canClick(key,session)) return ClickResult.NONE;
@@ -220,6 +225,7 @@ final class ActionExecutor {
                 }
             } else target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
         } finally {if(target!=node)AccessibilityNodes.recycle(target);}
+        M5Metrics.action(route,actionStart,gesture);
         toastSink.accept(toast);
         return attempt.attempts>=MAX_CLICK_ATTEMPTS ? ClickResult.FINAL : ClickResult.CLICKED;
     }

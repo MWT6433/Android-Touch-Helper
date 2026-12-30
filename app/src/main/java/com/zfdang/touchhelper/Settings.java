@@ -59,6 +59,11 @@ public class Settings {
         // init all settings from SharedPreferences
         bSkipAdNotification = mPreference.getBoolean(SKIP_AD_NOTIFICATION, true);
         bDisclosureAccepted = mPreference.getBoolean(ACCESSIBILITY_DISCLOSURE_ACCEPTED, false);
+        if(BuildConfig.M5_BENCHMARK_ENABLED && context.getPackageName().equals("com.zfdang.touchhelper.m0")) {
+            // Explicitly consented disposable fixture run, not real app disclosure.
+            bDisclosureAccepted=true;
+            bSkipAdNotification=false;
+        }
 
         // initial duration of skip ad process
         iSkipAdDuration = mPreference.getInt(SKIP_AD_DURATION, 4);

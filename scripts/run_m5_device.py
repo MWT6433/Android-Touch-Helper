@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Balanced isolated A/B/C Android release benchmark. Requires current user consent."""
+import argparse, hashlib, json, random, re, shlex, statistics, subprocess, time, uuid
+from pathlib import Path
+
+ORIGINAL="com.zfdang.touchhelper"
+APP=ORIGINAL+".m0"
+COMPONENT=APP+"/com.zfdang.touchhelper.TouchHelperService"
+FIXTURE=APP+"fixture"
+FIXTURE_ACTIVITY=FIXTURE+"/.FixtureActivity"
+KEY="enabled_accessibility_services"
+NAMES={"A":"A-original.apk","B":"B-guarded-java.apk","C":"C-active-rust.apk"}
+ORDERS=("ABC","BCA","CAB")
+FINAL=re.compile(r"trial=(\S+) scenario=(\S+) event=FINAL cause=(\S+) elapsed_ms=(-?\d+) intended=(\d+) wrong=(\d+) created_ms=(\d+) shown_ms=(\d+) final_ms=(\d+)")
+ACTION=re.compile(r"action route=(java|rust|fallback) at=(\d+) us=(\d+) gesture=([01])")
+SCAN=re.compile(r"scan route=(java|rust|fallback) at=(\d+) start=(\d+) us=(\d+) nodes=(\d+) batches=(\d+) jni_us=(\d+) status=(\w+)")
+PREP=re.compile(r"prepare route=rust at=(\d+) us=(\d+) ok=([01])(?: reason=(\w+))?")
+
+def parse_metrics(logs,created,final):
+    actions=[];scans=[];prepare=[]
+    for m in ACTION.finditer(logs):
+        at=int(m[2])
+        if created<=at<=final:
+            actions.append({"route":m[1],"at_ms":at,"us":int(m[3]),"gesture":int(m[4])})
+    for m in SCAN.finditer(logs):
+        if created<=int(m[3])<=final:
+            scans.append({"route":m[1],"at_ms":int(m[2]),"start_ms":int(m[3]),"us":int(m[4]),
+                          "nodes":int(m[5]),"batches":int(m[6]),"jni_us":int(m[7]),"status":m[8]})
+    for m in PREP.finditer(logs):
+        if created<=int(m[1])<=final:
+            prepare.append({"at_ms":int(m[1]),"us":int(m[2]),"ok":int(m[3]),"reason":m[4] or "unrecorded"})
+    return {"actions":actions,"scans":scans,"prepare":prepare}
+
+def stats(xs):
+    return {"n":len(xs),"median":statistics.median(xs) if xs else None,
+            "min":min(xs) if xs else None,"max":max(xs) if xs else None}
+
+def summarize(runs):
+    out={}
+    for group in NAMES:
+        rr=[r for r in runs if r["backend"]==group]
+        positives=[r for r in rr if r["scenario"] in ("normal","crowded","composite")]
+        route={k:sum(a["route"]==k for r in rr for a in r.get("metrics",{}).get("actions",[]))
+               for k in ("rust","java","fallback")}
+        out[group]={"trials":len(rr),"wrong":sum(r.get("wrong") or 0 for r in rr),
+                    "missing":sum(r["cause"]=="missing_marker" for r in rr),
+                    "positive_success":sum(r["cause"]=="skip" for r in positives),"positive_total":len(positives),
+                    "issued_route_markers":route,"successful_positive_without_route_marker":
+                    sum(r["cause"]=="skip" and not r.get("metrics",{}).get("actions") for r in positives) if group!="A" else None,
+                    "first_normal_ms":stats([r["elapsed_ms"] for r in rr if r["cold_service"] and r["cause"]=="skip"])}
+        out[group]["scenarios"]={sc:{"total":sum(r["scenario"]==sc for r in rr),
+                                     "skip":sum(r["scenario"]==sc and r["cause"]=="skip" for r in rr),
+                                     "successful_ms":stats([r["elapsed_ms"] for r in rr if r["scenario"]==sc and r["cause"]=="skip"])}
+                                  for sc in ("normal","crowded","composite","fast_transition","noad")}
+        out[group]["scan_us"]={k:stats([s["us"] for r in rr for s in r.get("metrics",{}).get("scans",[]) if s["route"]==k])
+                               for k in ("java","rust","fallback")}
+    return out
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ("adb","serial","aapt2","apk-dir","output"):p.add_argument("--"+name,required=True)
+    p.add_argument("--approved",action="store_true")
+    p.add_argument("--corrected",action="store_true",help="Use C-active-rust-fixed.apk, balanced short confirmation")
+
+    a=p.parse_args()
+    if not a.approved:p.error("Explicit M5 device consent required")
+    names=dict(NAMES)
+    orders=ORDERS
+    if a.corrected:
+        names["C"]="C-active-rust-fixed.apk"
+        orders=("CAB","ABC","BCA")
+    apkdir=Path(a.apk_dir);out=Path(a.output)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    if out.exists():p.error("Refusing to overwrite report")
+    def adb(*cmd,timeout=20):
+        return subprocess.check_output([a.adb,"-s",a.serial,*cmd],text=True,encoding="utf-8",errors="replace",
+                                       stderr=subprocess.STDOUT,timeout=timeout).strip()
+    def installed(pkg):
+        r=subprocess.run([a.adb,"-s",a.serial,"shell","pm","path",pkg],text=True,encoding="utf-8",errors="replace",capture_output=True,timeout=15)
+        if r.returncode not in (0,1) or r.stderr.strip():raise RuntimeError("Package query failed")
+        return r.stdout.startswith("package:")
+    def services():
+        raw=adb("shell","settings","get","secure",KEY)
+        return [x for x in raw.split(":") if x not in ("","null","None")]
+    def set_services(items):
+        if not all(re.fullmatch(r"[A-Za-z0-9_.$/]+",s) for s in items):raise RuntimeError("Unexpected service format")
+        if items:adb("shell","settings put secure "+KEY+" "+shlex.quote(":".join(items)))
+        else:adb("shell","settings","delete","secure",KEY)
+        for _ in range(12):
+            if set(services())==set(items):return
+            time.sleep(.25)
+        raise RuntimeError("Service settings did not settle")
+    def is_own(s):return s.startswith((APP+"/",ORIGINAL+"/"))
+    def pid(pkg):
+        v=adb("shell","pidof",pkg)
+        if not re.fullmatch(r"\d+",v):raise RuntimeError("Expected isolated single process")
+        return v
+    def pss():
+        raw=adb("shell","dumpsys","meminfo",APP)
+        m=re.search(r"TOTAL PSS:\s*(\d+)",raw) or re.search(r"^\s*TOTAL\s+(\d+)",raw,re.M)
+        return int(m[1]) if m else None
+    def cpu_ticks(process):
+        try:
+            raw=adb("shell","cat","/proc/"+process+"/stat")
+            fields=raw[raw.rindex(")")+2:].split()
+            return int(fields[11])+int(fields[12])
+        except (ValueError,IndexError,subprocess.SubprocessError):return None
+    def battery():
+        raw=adb("shell","dumpsys","battery")
+        allowed={}
+        for k in ("temperature","level","USB powered","AC powered"):
+            m=re.search(r"^\s*"+re.escape(k)+r":\s*(\S+)",raw,re.M)
+            if m:allowed[k]=m[1]
+        return allowed
+    apks={}
+    for name,pkg in [(v,APP) for v in names.values()]+[("fixture.apk",FIXTURE)]:
+        path=apkdir/name
+        badging=subprocess.check_output([a.aapt2,"dump","badging",str(path)],text=True,encoding="utf-8",errors="replace")
+        if f"package: name='{pkg}'" not in badging or "application-debuggable" in badging:
+            raise RuntimeError("Wrong package or debug APK: "+name)
+        apks[name]={"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"bytes":path.stat().st_size}
+    if installed(APP) or installed(FIXTURE) or not installed(ORIGINAL):raise RuntimeError("Unsafe preexisting test packages or missing original")
+    before=services()
+    if any(x.startswith(APP+"/") for x in before):raise RuntimeError("Test service already present")
+    others=[x for x in before if not is_own(x)]
+    report={"scope":"isolated synthetic equal release-build A/B/C; no real app/battery claim",
+            "device":{"model":adb("shell","getprop","ro.product.model"),"android":adb("shell","getprop","ro.build.version.release"),
+                      "sdk":adb("shell","getprop","ro.build.version.sdk")},
+            "orders":list(orders),"corrected":a.corrected,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
+    prefix=uuid.uuid4().hex[:10]
+    def save():
+        report["summary"]=summarize(report["runs"])
+        out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    def trial(backend,scenario,round_no,idx,cold=False):
+        token=f"{prefix}-{backend}-{round_no}-{idx}"
+        adb("shell","input","keyevent","KEYCODE_HOME");adb("shell","am","force-stop",FIXTURE);time.sleep(.25)
+        started=adb("shell","am","start","-W","-n",FIXTURE_ACTIVITY,"--es","trial",token,"--es","scenario",scenario)
+        if "Error" in started or "Exception" in started:raise RuntimeError("Fixture launch failed")
+        deadline=time.monotonic()+17;row=None
+        while time.monotonic()<deadline:
+            try:fpid=pid(FIXTURE)
+            except (RuntimeError,subprocess.CalledProcessError):time.sleep(.3);continue
+            logs=adb("logcat","-d","--pid",fpid,"-v","brief","-s","M0Fixture:I","*:S")
+            row=next((m for m in FINAL.finditer(logs) if m[1]==token and m[2]==scenario),None)
+            if row:break
+            time.sleep(.35)
+        r={"backend":backend,"round":round_no,"index":idx,"scenario":scenario,"cold_service":cold,
+           "cause":"missing_marker","elapsed_ms":None,"intended":None,"wrong":None}
+        if row:
+            r.update(cause=row[3],elapsed_ms=int(row[4]),intended=int(row[5]),wrong=int(row[6]),
+                     created_ms=int(row[7]),shown_ms=int(row[8]),final_ms=int(row[9]))
+            if backend in ("B","C"):
+                process=pid(APP)
+                logs=adb("logcat","-d","--pid",process,"-v","brief","-s","M5Perf:I","*:S")
+                r["metrics"]=parse_metrics(logs,r["created_ms"],r["final_ms"])
+        report["runs"].append(r);save()
+        print(json.dumps({k:v for k,v in r.items() if k not in ("metrics","created_ms","shown_ms","final_ms")}),flush=True)
+        if r["cause"]=="missing_marker" or r["wrong"]!=0:raise RuntimeError("Failed fixture marker or wrong click; stop and restore")
+        return r
+    touched_app=False;touched_fixture=False
+    try:
+        touched_fixture=True
+        if "Success" not in adb("install",str(apkdir/"fixture.apk"),timeout=90):raise RuntimeError("Fixture install failed")
+        set_services(others)
+        for idx,scenario in enumerate(("normal","crowded","fast_transition")):
+            r=trial("OFF",scenario,0,idx)
+            if r["intended"] or r["cause"]!=("transition" if scenario=="fast_transition" else "timeout"):raise RuntimeError("OFF control invalid")
+        for round_no,order in enumerate(orders,1):
+            rest=(["crowded","composite","fast_transition"] if a.corrected else ["normal","crowded","crowded","composite","fast_transition","noad"])
+            random.Random(20261231+round_no).shuffle(rest)
+            scenarios=["normal"]+rest
+            for backend in order:
+                print(f"round={round_no} backend={backend} scenarios={','.join(scenarios)}",flush=True)
+                touched_app=True
+                if "Success" not in adb("install",str(apkdir/names[backend]),timeout=90):raise RuntimeError("Install failed")
+                # Android may discard enabled service entries for freshly installed/stopped
+                # packages. Launch only our consented fixture-limited lab, then leave it.
+                launch=adb("shell","am","start","-W","-n",APP+"/com.zfdang.touchhelper.MainActivity")
+                if "Error" in launch or "Exception" in launch:raise RuntimeError("Lab launch failed")
+                adb("shell","input","keyevent","KEYCODE_HOME")
+                time.sleep(.5)
+                set_services(others+[COMPONENT]);time.sleep(2)
+                process=pid(APP)
+                block={"backend":backend,"round":round_no,"battery_before":battery(),
+                       "cpu_ticks_before":cpu_ticks(process),"pss_before_kib":pss()}
+                first=len(report["runs"])
+                for i,scenario in enumerate(scenarios):trial(backend,scenario,round_no,i,i==0)
+                adb("shell","input","keyevent","KEYCODE_HOME");adb("shell","am","force-stop",FIXTURE);time.sleep(1)
+                end_process=pid(APP)
+                block["process_stable"]=process==end_process
+                block.update(cpu_ticks_after=cpu_ticks(end_process),pss_after_kib=pss(),battery_after=battery())
+                block["positive_success"]=sum(r["cause"]=="skip" for r in report["runs"][first:])
+                report["blocks"].append(block);save()
+                set_services(others)
+                if "Success" not in adb("uninstall",APP):raise RuntimeError("Test uninstall failed")
+                touched_app=False
+                if not block["positive_success"]:raise RuntimeError("No positive success in block")
+                if a.corrected and backend=="C" and not any(
+                    marker["route"]=="rust" for r in report["runs"][first:] for marker in r.get("metrics",{}).get("actions",[])):
+                    raise RuntimeError("Corrected C still produced no Rust action marker; stop and diagnose")
+        report["completed"]=True
+    finally:
+        try:
+            live=services()
+            remaining=[x for x in live if not is_own(x)]
+            original=[x for x in before if x.startswith(ORIGINAL+"/")]
+            set_services(before if set(remaining)==set(others) else remaining+original)
+            report["restored"]=set(services())==set(before)
+        finally:
+            cleanup_errors=[]
+            for pkg,touched in [(APP,touched_app),(FIXTURE,touched_fixture)]:
+                try:
+                    if touched and installed(pkg):adb("uninstall",pkg)
+                except Exception:cleanup_errors.append(pkg)
+            report["removed"]=not cleanup_errors and not installed(APP) and not installed(FIXTURE) and installed(ORIGINAL)
+            save();print(json.dumps({"summary":report["summary"],"restored":report["restored"],"removed":report["removed"],
+                                    "completed":report.get("completed",False)},indent=2),flush=True)
+            if not report["restored"] or not report["removed"]:raise RuntimeError("Restoration incomplete")
+
+if __name__=="__main__":main()

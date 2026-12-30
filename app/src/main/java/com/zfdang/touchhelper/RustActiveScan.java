@@ -36,7 +36,7 @@ final class RustActiveScan implements AutoCloseable {
         this.byKeyword=byKeyword;this.generation=guard.generation;this.window=guard.window;this.excluded=excluded;
         matcher=new NativeBatchMatcher(keywords,widgets,excluded,RustNativeBridge.load());
         try {
-            if(!matcher.nativeAvailable())throw new IllegalStateException("native unavailable");
+            if(!matcher.nativeAvailable())throw new IllegalStateException(matcher.initStatus());
             state=new NativeDecisionSession(matcher,IDS.incrementAndGet(),guard.generation,
                     guard.pkg,guard.window,now(),guard.deadline);
         } catch(RuntimeException|LinkageError e){matcher.close();throw e;}
@@ -97,6 +97,9 @@ final class RustActiveScan implements AutoCloseable {
         HashMap<Long,String> keys=new HashMap<>();
         queue.add(root);
         boolean actionStarted=false;
+        long scanStart=M5Metrics.start(),jniNanos=0;
+        int localBatches=0,visited=0;
+        String scanStatus="complete";
         try {
             while(guard.current()) {
                 ArrayList<NativeDecisionSession.Snapshot> pending=new ArrayList<>(BATCH);
@@ -106,7 +109,7 @@ final class RustActiveScan implements AutoCloseable {
                     // Transfer ownership before reading node properties, including exceptional paths.
                     long expected=token+1;retained.put(expected,n);
                     NativeDecisionSession.Snapshot snap=snapshot(n,guard);
-                    pending.add(snap);
+                    pending.add(snap);visited++;
                     keys.put(snap.token,ActionExecutor.clickKey(n));
                     int children=snap.childCount;
                     for(int i=0;i<children;i++){
@@ -120,7 +123,9 @@ final class RustActiveScan implements AutoCloseable {
                     if(!guard.current())return ScanResult.COMPLETE;
                     long sendingBatch=state.nextBatch();
                     for(NativeDecisionSession.Snapshot n:pending)tokenBatches.put(n.token,sendingBatch);
+                    long jniAt=M5Metrics.start();
                     NativeDecisionSession.Decision d=state.evaluate(now(),pending,last,guard.width,guard.height);
+                    jniNanos+=M5Metrics.elapsed(jniAt);localBatches++;
                     nativeBatches.incrementAndGet();
                     if(!d.hasCandidate())break;
                     candidates.incrementAndGet();
@@ -132,7 +137,7 @@ final class RustActiveScan implements AutoCloseable {
                     } else {
                         state.confirm(now(),d);
                         actionStarted=true;
-                        ClickResult result=executor.clickGuarded(n,d.mode==1,"Rust M4",owner,rule,guard);
+                        ClickResult result=executor.clickGuarded(n,d.mode==1,"Rust M4",owner,rule,guard,"rust");
                         if(result!=ClickResult.NONE){
                             issued.incrementAndGet();
                             Log.i("RustActiveScan","issued native candidate kind="+d.kind+" mode="+d.mode);
@@ -150,10 +155,12 @@ final class RustActiveScan implements AutoCloseable {
             }
             return ScanResult.COMPLETE;
         } catch(LinkageError|RuntimeException e) {
+            scanStatus="failed";
             fallbacks.incrementAndGet();
             Log.w("RustActiveScan","Native scan aborted; Java fallback on next fresh traversal");
             return actionStarted?ScanResult.FAILED_AFTER_ACTION:ScanResult.FAILED_BEFORE_ACTION;
         } finally {
+            M5Metrics.scan("rust",scanStart,visited,localBatches,jniNanos,scanStatus);
             for(AccessibilityNodeInfo n:retained.values())AccessibilityNodes.recycle(n);
             while(!queue.isEmpty())AccessibilityNodes.recycle(queue.remove());
         }

@@ -19,6 +19,13 @@ def rustActiveEnabled = providers.gradleProperty("rustActiveEnabled").orElse("fa
 if (!(rustActiveEnabled in ["true", "false"])) throw new GradleException("rustActiveEnabled must be true or false")
 if (rustActiveEnabled == "true" && rustShadowEnabled == "true") throw new GradleException("choose active or shadow")
 def rustNativeDir = providers.gradleProperty("rustNativeDir").orNull
+def m5Backend = providers.gradleProperty("m5Backend").orElse("off").get()
+if (!(m5Backend in ["off", "java", "rust"])) throw new GradleException("invalid M5 backend")
+if (m5Backend == "java" && (rustActiveEnabled == "true" || rustNativeDir != null || rustShadowEnabled == "true"))
+    throw new GradleException("M5 Java comparator must not load Rust")
+if (m5Backend == "rust" && rustActiveEnabled != "true")
+    throw new GradleException("M5 Rust requires active laboratory backend")
+
 def rustIsolatedTest = providers.gradleProperty("rustIsolatedTest").orElse("false").get()
 if (!(rustIsolatedTest in ["true", "false"])) {
     throw new GradleException("rustIsolatedTest must be true or false")
@@ -48,13 +55,15 @@ android {
     defaultConfig {
         applicationId "com.zfdang.touchhelper"
         if (rustIsolatedTest == "true") applicationId "com.zfdang.touchhelper.m3lab"
-        if (rustActiveEnabled == "true") applicationId "com.zfdang.touchhelper.m0"
+        if (rustActiveEnabled == "true" || m5Backend == "java") applicationId "com.zfdang.touchhelper.m0"
         minSdkVersion 26
         targetSdkVersion 36
         versionCode 278
         versionName appVersion
         buildConfigField "boolean", "RUST_SHADOW_ENABLED", rustShadowEnabled
         buildConfigField "boolean", "RUST_ACTIVE_ENABLED", rustActiveEnabled
+        buildConfigField "boolean", "M5_BENCHMARK_ENABLED", (m5Backend != "off").toString()
+        buildConfigField "boolean", "GUARDED_SCAN_ENABLED", (rustActiveEnabled == "true" || m5Backend == "java").toString()
 
         // Enabling multidex support.
         multiDexEnabled true

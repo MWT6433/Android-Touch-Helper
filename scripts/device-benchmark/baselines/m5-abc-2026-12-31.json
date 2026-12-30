@@ -1,0 +1,3377 @@
+{
+  "scope": "isolated synthetic equal release-build A/B/C; no real app/battery claim",
+  "device": {
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36"
+  },
+  "orders": [
+    "ABC",
+    "BCA",
+    "CAB"
+  ],
+  "apks": {
+    "A-original.apk": {
+      "sha256": "62c33c6e22f01c85ba6279e1a9f74738c92d75a0c58b6565848664cbd53001eb",
+      "bytes": 2058006
+    },
+    "B-guarded-java.apk": {
+      "sha256": "bb378d4dba83a9da2b6d7e332e2465020b16f8e06ab2728d2153ee1fb7d66f97",
+      "bytes": 2062102
+    },
+    "C-active-rust.apk": {
+      "sha256": "9e1103fa4bb545948fd31532d1f5b4521d359bdffecf9f3e6bbbfaf590157f8c",
+      "bytes": 3315637
+    },
+    "fixture.apk": {
+      "sha256": "0c4595afcee593591b477b561041407bfa69c74588cb015f60b06e1966fa07f5",
+      "bytes": 12867
+    }
+  },
+  "runs": [
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8007,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841345426,
+      "shown_ms": 1841345577,
+      "final_ms": 1841355188
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8005,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841356110,
+      "shown_ms": 1841356189,
+      "final_ms": 1841365799
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 2,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 49,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841366724,
+      "shown_ms": 1841366842,
+      "final_ms": 1841368496
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 131,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841376534,
+      "shown_ms": 1841376593,
+      "final_ms": 1841378328
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 1,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 127,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841379273,
+      "shown_ms": 1841379369,
+      "final_ms": 1841381101
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 141,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841382007,
+      "shown_ms": 1841382133,
+      "final_ms": 1841383879
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 3,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 159,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841384838,
+      "shown_ms": 1841384902,
+      "final_ms": 1841386665
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 4,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4504,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841387731,
+      "shown_ms": 1841387783,
+      "final_ms": 1841393896
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 5,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 198,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841394965,
+      "shown_ms": 1841395087,
+      "final_ms": 1841396888
+    },
+    {
+      "backend": "A",
+      "round": 1,
+      "index": 6,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841397755,
+      "shown_ms": 1841397816,
+      "final_ms": 1841399470
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "timeout",
+      "elapsed_ms": 8002,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841407597,
+      "shown_ms": 1841407689,
+      "final_ms": 1841417296,
+      "metrics": {
+        "actions": [],
+        "scans": [],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 1,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 194,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841418674,
+      "shown_ms": 1841418803,
+      "final_ms": 1841420602,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841419000,
+            "us": 38509,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841419001,
+            "start_ms": 1841418958,
+            "us": 42956,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841419063,
+            "start_ms": 1841419061,
+            "us": 2267,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841419101,
+            "start_ms": 1841419092,
+            "us": 9472,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841419159,
+            "start_ms": 1841419158,
+            "us": 1661,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 243,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841421614,
+      "shown_ms": 1841421685,
+      "final_ms": 1841423531,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841421930,
+            "us": 39924,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841421930,
+            "start_ms": 1841421789,
+            "us": 141244,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841421986,
+            "start_ms": 1841421984,
+            "us": 1716,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841422084,
+            "start_ms": 1841422080,
+            "us": 3369,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841422087,
+            "start_ms": 1841422085,
+            "us": 1582,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 3,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 161,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841424575,
+      "shown_ms": 1841424642,
+      "final_ms": 1841426410,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841424808,
+            "us": 23667,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841424808,
+            "start_ms": 1841424758,
+            "us": 50467,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841424876,
+            "start_ms": 1841424872,
+            "us": 4087,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841424962,
+            "start_ms": 1841424960,
+            "us": 2347,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841425040,
+            "start_ms": 1841425036,
+            "us": 3843,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 4,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841427613,
+      "shown_ms": 1841427666,
+      "final_ms": 1841433777,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841427764,
+            "start_ms": 1841427761,
+            "us": 3218,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841428009,
+            "start_ms": 1841428007,
+            "us": 1983,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 5,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 128,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841435016,
+      "shown_ms": 1841435126,
+      "final_ms": 1841436857,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841435255,
+            "us": 16193,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841435256,
+            "start_ms": 1841435226,
+            "us": 30268,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841435314,
+            "start_ms": 1841435312,
+            "us": 2247,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841435412,
+            "start_ms": 1841435410,
+            "us": 2006,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841435437,
+            "start_ms": 1841435433,
+            "us": 4350,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "index": 6,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 51,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841438033,
+      "shown_ms": 1841438074,
+      "final_ms": 1841439730,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841438227,
+            "start_ms": 1841438224,
+            "us": 3516,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841438238,
+            "start_ms": 1841438234,
+            "us": 3111,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841438506,
+            "start_ms": 1841438504,
+            "us": 2592,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 183,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841450818,
+      "shown_ms": 1841450867,
+      "final_ms": 1841452654,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841451052,
+            "us": 68366,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841451052,
+            "start_ms": 1841450975,
+            "us": 77270,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841451107,
+            "start_ms": 1841451105,
+            "us": 2127,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841451209,
+            "start_ms": 1841451207,
+            "us": 1788,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841451332,
+            "start_ms": 1841451322,
+            "us": 10425,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841450975,
+            "us": 14655,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 1,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 140,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841453747,
+      "shown_ms": 1841453798,
+      "final_ms": 1841455543,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841453941,
+            "us": 14663,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841453941,
+            "start_ms": 1841453923,
+            "us": 17514,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841453997,
+            "start_ms": 1841453995,
+            "us": 1614,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841454105,
+            "start_ms": 1841454098,
+            "us": 6432,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841454272,
+            "start_ms": 1841454242,
+            "us": 30364,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841453923,
+            "us": 2967,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 212,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841456638,
+      "shown_ms": 1841456699,
+      "final_ms": 1841458515,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841456913,
+            "us": 20586,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841456914,
+            "start_ms": 1841456795,
+            "us": 118242,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841456977,
+            "start_ms": 1841456975,
+            "us": 2680,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841457068,
+            "start_ms": 1841457067,
+            "us": 1620,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841457105,
+            "start_ms": 1841457103,
+            "us": 1719,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841456794,
+            "us": 2113,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 3,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 217,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841459555,
+      "shown_ms": 1841459622,
+      "final_ms": 1841461442,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841459842,
+            "us": 21710,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841459842,
+            "start_ms": 1841459761,
+            "us": 80839,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841459896,
+            "start_ms": 1841459894,
+            "us": 1887,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841460027,
+            "start_ms": 1841460025,
+            "us": 2068,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841459761,
+            "us": 5936,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 4,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841462524,
+      "shown_ms": 1841462571,
+      "final_ms": 1841468681,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841462666,
+            "start_ms": 1841462664,
+            "us": 1836,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841463045,
+            "start_ms": 1841463041,
+            "us": 4803,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841462664,
+            "us": 3532,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 5,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 128,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841469906,
+      "shown_ms": 1841470018,
+      "final_ms": 1841471751,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841470150,
+            "us": 20079,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841470150,
+            "start_ms": 1841470125,
+            "us": 24530,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841470203,
+            "start_ms": 1841470201,
+            "us": 1666,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841470338,
+            "start_ms": 1841470335,
+            "us": 3592,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841470373,
+            "start_ms": 1841470370,
+            "us": 2476,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841470124,
+            "us": 3145,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "index": 6,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841472910,
+      "shown_ms": 1841472963,
+      "final_ms": 1841474618,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841473082,
+            "start_ms": 1841473075,
+            "us": 6861,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841473122,
+            "start_ms": 1841473121,
+            "us": 1561,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841473368,
+            "start_ms": 1841473366,
+            "us": 2404,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841473075,
+            "us": 16253,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 172,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841483373,
+      "shown_ms": 1841483429,
+      "final_ms": 1841485203,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841483603,
+            "us": 14185,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841483603,
+            "start_ms": 1841483587,
+            "us": 15994,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841483657,
+            "start_ms": 1841483655,
+            "us": 1586,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841483758,
+            "start_ms": 1841483756,
+            "us": 1863,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8006,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841486250,
+      "shown_ms": 1841486396,
+      "final_ms": 1841496012,
+      "metrics": {
+        "actions": [],
+        "scans": [],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 208,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841497320,
+      "shown_ms": 1841497438,
+      "final_ms": 1841499248,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841497647,
+            "us": 20828,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841497651,
+            "start_ms": 1841497571,
+            "us": 79728,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841497715,
+            "start_ms": 1841497713,
+            "us": 2270,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841497805,
+            "start_ms": 1841497803,
+            "us": 2413,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841497811,
+            "start_ms": 1841497809,
+            "us": 1839,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 3,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841500433,
+      "shown_ms": 1841500489,
+      "final_ms": 1841502143,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841500593,
+            "start_ms": 1841500591,
+            "us": 2109,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841500688,
+            "start_ms": 1841500681,
+            "us": 6970,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841500801,
+            "start_ms": 1841500799,
+            "us": 1695,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 4,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 179,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841503400,
+      "shown_ms": 1841503461,
+      "final_ms": 1841505243,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841503643,
+            "us": 37096,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841503644,
+            "start_ms": 1841503604,
+            "us": 39812,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841503696,
+            "start_ms": 1841503694,
+            "us": 1642,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841503808,
+            "start_ms": 1841503806,
+            "us": 2158,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841503862,
+            "start_ms": 1841503859,
+            "us": 3167,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 5,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841506359,
+      "shown_ms": 1841506413,
+      "final_ms": 1841512527,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841506574,
+            "start_ms": 1841506513,
+            "us": 61962,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841506837,
+            "start_ms": 1841506833,
+            "us": 3164,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "index": 6,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 135,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841513708,
+      "shown_ms": 1841513788,
+      "final_ms": 1841515529,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841513926,
+            "us": 23639,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841513926,
+            "start_ms": 1841513898,
+            "us": 28238,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841513983,
+            "start_ms": 1841513979,
+            "us": 3409,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841514087,
+            "start_ms": 1841514084,
+            "us": 2982,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841514169,
+            "start_ms": 1841514167,
+            "us": 2233,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 199,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841526183,
+      "shown_ms": 1841526232,
+      "final_ms": 1841528035,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841526433,
+            "us": 14487,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841526433,
+            "start_ms": 1841526410,
+            "us": 23515,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841526493,
+            "start_ms": 1841526491,
+            "us": 1975,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841526588,
+            "start_ms": 1841526586,
+            "us": 1910,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841526656,
+            "start_ms": 1841526650,
+            "us": 5295,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841526410,
+            "us": 17670,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 173,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841529128,
+      "shown_ms": 1841529255,
+      "final_ms": 1841531034,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841529431,
+            "us": 18342,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841529431,
+            "start_ms": 1841529379,
+            "us": 51625,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841529485,
+            "start_ms": 1841529484,
+            "us": 1765,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841529615,
+            "start_ms": 1841529598,
+            "us": 17323,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841529633,
+            "start_ms": 1841529627,
+            "us": 5586,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841529379,
+            "us": 6591,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 233,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841532182,
+      "shown_ms": 1841532244,
+      "final_ms": 1841534082,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841532481,
+            "us": 29943,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841532481,
+            "start_ms": 1841532356,
+            "us": 125411,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841532540,
+            "start_ms": 1841532537,
+            "us": 2487,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841532662,
+            "start_ms": 1841532657,
+            "us": 5270,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841532356,
+            "us": 6507,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 3,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841535107,
+      "shown_ms": 1841535154,
+      "final_ms": 1841536806,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841535263,
+            "start_ms": 1841535256,
+            "us": 7306,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841535310,
+            "start_ms": 1841535309,
+            "us": 1849,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841535489,
+            "start_ms": 1841535487,
+            "us": 2055,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841535256,
+            "us": 5259,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 4,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 183,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841538058,
+      "shown_ms": 1841538118,
+      "final_ms": 1841539905,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841538303,
+            "us": 64154,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841538305,
+            "start_ms": 1841538237,
+            "us": 67479,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841538362,
+            "start_ms": 1841538358,
+            "us": 3919,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841538459,
+            "start_ms": 1841538457,
+            "us": 1615,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841538545,
+            "start_ms": 1841538522,
+            "us": 23151,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841538237,
+            "us": 1999,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 5,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4504,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841541045,
+      "shown_ms": 1841541104,
+      "final_ms": 1841547217,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841541265,
+            "start_ms": 1841541262,
+            "us": 2877,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841541488,
+            "start_ms": 1841541486,
+            "us": 2374,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841541262,
+            "us": 5011,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "index": 6,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 139,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841548518,
+      "shown_ms": 1841548586,
+      "final_ms": 1841550331,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841548730,
+            "us": 30797,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841548730,
+            "start_ms": 1841548692,
+            "us": 37346,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841548781,
+            "start_ms": 1841548779,
+            "us": 2391,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841548881,
+            "start_ms": 1841548880,
+            "us": 1821,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841548971,
+            "start_ms": 1841548969,
+            "us": 2632,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841548692,
+            "us": 2117,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 103,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841558918,
+      "shown_ms": 1841559036,
+      "final_ms": 1841560741
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 155,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841561825,
+      "shown_ms": 1841561908,
+      "final_ms": 1841563668
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 201,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841564461,
+      "shown_ms": 1841564523,
+      "final_ms": 1841566328
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 3,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841567156,
+      "shown_ms": 1841567222,
+      "final_ms": 1841568876
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 4,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 167,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841569797,
+      "shown_ms": 1841569844,
+      "final_ms": 1841571616
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 5,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4502,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841572559,
+      "shown_ms": 1841572613,
+      "final_ms": 1841578725
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "index": 6,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 114,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841579796,
+      "shown_ms": 1841579860,
+      "final_ms": 1841581579
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 179,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841592006,
+      "shown_ms": 1841592050,
+      "final_ms": 1841593833,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841592231,
+            "us": 11080,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841592231,
+            "start_ms": 1841592215,
+            "us": 15899,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841592284,
+            "start_ms": 1841592282,
+            "us": 1523,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841592414,
+            "start_ms": 1841592412,
+            "us": 2048,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841592471,
+            "start_ms": 1841592469,
+            "us": 1704,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841592215,
+            "us": 6975,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 139,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841595087,
+      "shown_ms": 1841595150,
+      "final_ms": 1841596894,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841595292,
+            "us": 11618,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841595293,
+            "start_ms": 1841595252,
+            "us": 40165,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841595406,
+            "start_ms": 1841595399,
+            "us": 7180,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841595457,
+            "start_ms": 1841595454,
+            "us": 2279,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841595478,
+            "start_ms": 1841595476,
+            "us": 2313,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841595252,
+            "us": 2115,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 190,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841597997,
+      "shown_ms": 1841598067,
+      "final_ms": 1841599862,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841598262,
+            "us": 15257,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841598262,
+            "start_ms": 1841598190,
+            "us": 71598,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841598328,
+            "start_ms": 1841598318,
+            "us": 9628,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841598414,
+            "start_ms": 1841598412,
+            "us": 1734,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841598487,
+            "start_ms": 1841598479,
+            "us": 8259,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841598190,
+            "us": 2110,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 3,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841600971,
+      "shown_ms": 1841601021,
+      "final_ms": 1841607136,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841601206,
+            "start_ms": 1841601203,
+            "us": 3425,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841601453,
+            "start_ms": 1841601451,
+            "us": 1975,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841601203,
+            "us": 2052,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 4,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 172,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841608690,
+      "shown_ms": 1841608788,
+      "final_ms": 1841610566,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841608963,
+            "us": 17272,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841608963,
+            "start_ms": 1841608941,
+            "us": 22422,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841609024,
+            "start_ms": 1841609021,
+            "us": 2640,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841609115,
+            "start_ms": 1841609113,
+            "us": 1823,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841609199,
+            "start_ms": 1841609189,
+            "us": 9443,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841608941,
+            "us": 3440,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 5,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841611843,
+      "shown_ms": 1841611896,
+      "final_ms": 1841613556,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841612052,
+            "start_ms": 1841612049,
+            "us": 2829,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841612335,
+            "start_ms": 1841612330,
+            "us": 4542,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841612049,
+            "us": 4497,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "index": 6,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 171,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841615180,
+      "shown_ms": 1841615224,
+      "final_ms": 1841616998,
+      "metrics": {
+        "actions": [
+          {
+            "route": "fallback",
+            "at_ms": 1841615397,
+            "us": 56747,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "fallback",
+            "at_ms": 1841615397,
+            "start_ms": 1841615333,
+            "us": 63862,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841615458,
+            "start_ms": 1841615450,
+            "us": 7968,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841615552,
+            "start_ms": 1841615551,
+            "us": 1764,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "fallback",
+            "at_ms": 1841615568,
+            "start_ms": 1841615566,
+            "us": 1794,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": [
+          {
+            "at_ms": 1841615333,
+            "us": 8591,
+            "ok": 0
+          }
+        ]
+      }
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 94,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841625798,
+      "shown_ms": 1841625837,
+      "final_ms": 1841627533
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 174,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841628666,
+      "shown_ms": 1841628777,
+      "final_ms": 1841630555
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 356,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841631459,
+      "shown_ms": 1841631536,
+      "final_ms": 1841633496
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 3,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4502,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841634740,
+      "shown_ms": 1841634799,
+      "final_ms": 1841640910
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 4,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 169,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841641928,
+      "shown_ms": 1841641982,
+      "final_ms": 1841643755
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 5,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841644806,
+      "shown_ms": 1841644848,
+      "final_ms": 1841646504
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "index": 6,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 180,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841647507,
+      "shown_ms": 1841647564,
+      "final_ms": 1841649348
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 113,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841659863,
+      "shown_ms": 1841659964,
+      "final_ms": 1841661680,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841660079,
+            "us": 15777,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841660079,
+            "start_ms": 1841660060,
+            "us": 19080,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841660132,
+            "start_ms": 1841660131,
+            "us": 1622,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841660255,
+            "start_ms": 1841660249,
+            "us": 6562,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841660310,
+            "start_ms": 1841660307,
+            "us": 3235,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 131,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841662821,
+      "shown_ms": 1841662881,
+      "final_ms": 1841664619,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841663016,
+            "us": 14597,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841663016,
+            "start_ms": 1841662972,
+            "us": 44901,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841663108,
+            "start_ms": 1841663105,
+            "us": 2825,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841663178,
+            "start_ms": 1841663174,
+            "us": 4021,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841663284,
+            "start_ms": 1841663281,
+            "us": 2629,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 2,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 235,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841665822,
+      "shown_ms": 1841665872,
+      "final_ms": 1841667711,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841666109,
+            "us": 29601,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841666110,
+            "start_ms": 1841666003,
+            "us": 106569,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841666163,
+            "start_ms": 1841666161,
+            "us": 1893,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841666309,
+            "start_ms": 1841666303,
+            "us": 6141,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 3,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4504,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841668810,
+      "shown_ms": 1841668860,
+      "final_ms": 1841674974,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841668960,
+            "start_ms": 1841668957,
+            "us": 3468,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841669183,
+            "start_ms": 1841669181,
+            "us": 1723,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 4,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 117,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841676310,
+      "shown_ms": 1841676364,
+      "final_ms": 1841678084,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841676482,
+            "us": 8793,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841676483,
+            "start_ms": 1841676469,
+            "us": 14297,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841676552,
+            "start_ms": 1841676550,
+            "us": 1696,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841676654,
+            "start_ms": 1841676652,
+            "us": 2491,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841676687,
+            "start_ms": 1841676683,
+            "us": 3898,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 5,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 51,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1841679263,
+      "shown_ms": 1841679309,
+      "final_ms": 1841680963,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841679406,
+            "start_ms": 1841679404,
+            "us": 1864,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841679462,
+            "start_ms": 1841679459,
+            "us": 2376,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841679725,
+            "start_ms": 1841679723,
+            "us": 1932,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "index": 6,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 170,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1841682247,
+      "shown_ms": 1841682303,
+      "final_ms": 1841684078,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1841682476,
+            "us": 17549,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1841682476,
+            "start_ms": 1841682448,
+            "us": 28122,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841682542,
+            "start_ms": 1841682533,
+            "us": 8731,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841682629,
+            "start_ms": 1841682627,
+            "us": 1646,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          },
+          {
+            "route": "java",
+            "at_ms": 1841682725,
+            "start_ms": 1841682705,
+            "us": 19838,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete"
+          }
+        ],
+        "prepare": []
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "backend": "A",
+      "round": 1,
+      "battery_before": {
+        "temperature": "295",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 27,
+      "pss_before_kib": 49845,
+      "process_stable": true,
+      "cpu_ticks_after": 55,
+      "pss_after_kib": 50131,
+      "battery_after": {
+        "temperature": "296",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "B",
+      "round": 1,
+      "battery_before": {
+        "temperature": "296",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 28,
+      "pss_before_kib": 123405,
+      "process_stable": true,
+      "cpu_ticks_after": 55,
+      "pss_after_kib": 43950,
+      "battery_after": {
+        "temperature": "300",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 4
+    },
+    {
+      "backend": "C",
+      "round": 1,
+      "battery_before": {
+        "temperature": "301",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 30,
+      "pss_before_kib": 49706,
+      "process_stable": true,
+      "cpu_ticks_after": 57,
+      "pss_after_kib": 57380,
+      "battery_after": {
+        "temperature": "304",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "B",
+      "round": 2,
+      "battery_before": {
+        "temperature": "304",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 27,
+      "pss_before_kib": 47689,
+      "process_stable": true,
+      "cpu_ticks_after": 54,
+      "pss_after_kib": 46223,
+      "battery_after": {
+        "temperature": "308",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 4
+    },
+    {
+      "backend": "C",
+      "round": 2,
+      "battery_before": {
+        "temperature": "308",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 26,
+      "pss_before_kib": 46696,
+      "process_stable": true,
+      "cpu_ticks_after": 57,
+      "pss_after_kib": 54511,
+      "battery_after": {
+        "temperature": "310",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "A",
+      "round": 2,
+      "battery_before": {
+        "temperature": "310",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 28,
+      "pss_before_kib": 47112,
+      "process_stable": true,
+      "cpu_ticks_after": 50,
+      "pss_after_kib": 47533,
+      "battery_after": {
+        "temperature": "312",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "C",
+      "round": 3,
+      "battery_before": {
+        "temperature": "313",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 24,
+      "pss_before_kib": 46369,
+      "process_stable": true,
+      "cpu_ticks_after": 55,
+      "pss_after_kib": 52152,
+      "battery_after": {
+        "temperature": "315",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "A",
+      "round": 3,
+      "battery_before": {
+        "temperature": "315",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 29,
+      "pss_before_kib": 45646,
+      "process_stable": true,
+      "cpu_ticks_after": 53,
+      "pss_after_kib": 47090,
+      "battery_after": {
+        "temperature": "318",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    },
+    {
+      "backend": "B",
+      "round": 3,
+      "battery_before": {
+        "temperature": "318",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 24,
+      "pss_before_kib": 45696,
+      "process_stable": true,
+      "cpu_ticks_after": 59,
+      "pss_after_kib": 46380,
+      "battery_after": {
+        "temperature": "319",
+        "level": "79",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 5
+    }
+  ],
+  "restored": true,
+  "removed": true,
+  "summary": {
+    "A": {
+      "trials": 21,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 15,
+      "positive_total": 15,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": null,
+      "first_normal_ms": {
+        "n": 3,
+        "median": 103,
+        "min": 94,
+        "max": 131
+      },
+      "scenarios": {
+        "normal": {
+          "total": 6,
+          "skip": 6,
+          "successful_ms": {
+            "n": 6,
+            "median": 120.5,
+            "min": 94,
+            "max": 169
+          }
+        },
+        "crowded": {
+          "total": 6,
+          "skip": 6,
+          "successful_ms": {
+            "n": 6,
+            "median": 166.5,
+            "min": 141,
+            "max": 356
+          }
+        },
+        "composite": {
+          "total": 3,
+          "skip": 3,
+          "successful_ms": {
+            "n": 3,
+            "median": 180,
+            "min": 167,
+            "max": 198
+          }
+        },
+        "fast_transition": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "B": {
+      "trials": 21,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 13,
+      "positive_total": 15,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 13,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 2,
+        "median": 142.5,
+        "min": 113,
+        "max": 172
+      },
+      "scenarios": {
+        "normal": {
+          "total": 6,
+          "skip": 5,
+          "successful_ms": {
+            "n": 5,
+            "median": 135,
+            "min": 113,
+            "max": 194
+          }
+        },
+        "crowded": {
+          "total": 6,
+          "skip": 5,
+          "successful_ms": {
+            "n": 5,
+            "median": 208,
+            "min": 131,
+            "max": 243
+          }
+        },
+        "composite": {
+          "total": 3,
+          "skip": 3,
+          "successful_ms": {
+            "n": 3,
+            "median": 170,
+            "min": 128,
+            "max": 179
+          }
+        },
+        "fast_transition": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 65,
+          "median": 3164,
+          "min": 1582,
+          "max": 141244
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "C": {
+      "trials": 21,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 15,
+      "positive_total": 15,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 0,
+        "fallback": 15
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 3,
+        "median": 183,
+        "min": 179,
+        "max": 199
+      },
+      "scenarios": {
+        "normal": {
+          "total": 6,
+          "skip": 6,
+          "successful_ms": {
+            "n": 6,
+            "median": 175.5,
+            "min": 139,
+            "max": 199
+          }
+        },
+        "crowded": {
+          "total": 6,
+          "skip": 6,
+          "successful_ms": {
+            "n": 6,
+            "median": 201.0,
+            "min": 139,
+            "max": 233
+          }
+        },
+        "composite": {
+          "total": 3,
+          "skip": 3,
+          "successful_ms": {
+            "n": 3,
+            "median": 171,
+            "min": 128,
+            "max": 183
+          }
+        },
+        "fast_transition": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "noad": {
+          "total": 3,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "scan_us": {
+        "java": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 72,
+          "median": 2853.0,
+          "min": 1523,
+          "max": 125411
+        }
+      }
+    }
+  },
+  "completed": true
+}

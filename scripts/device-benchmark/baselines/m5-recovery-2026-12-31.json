@@ -1,0 +1,16 @@
+{
+  "scope": "manual post-disconnect verification; original interrupted raw report left intact",
+  "test_runner_active": false,
+  "corrected_runs_saved": 38,
+  "expected_total_runs": 39,
+  "completed_blocks": 8,
+  "original_enabled": true,
+  "test_enabled": false,
+  "other_services_unchanged": true,
+  "other_count": 3,
+  "original_installed": true,
+  "lab_absent": true,
+  "fixture_absent": true,
+  "restored": true,
+  "removed": true
+}
