@@ -10,12 +10,8 @@ import android.content.pm.ResolveInfo;
 import android.util.Log;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
-import com.google.gson.reflect.TypeToken;
 import com.zfdang.TouchHelperApp;
 
-import java.lang.reflect.Type;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -56,79 +52,52 @@ public class Settings {
         mPreference = context.getSharedPreferences(Preference_Name, Activity.MODE_PRIVATE);
         mJson = new Gson();
 
-        // init all settings from SharedPreferences
-        bSkipAdNotification = mPreference.getBoolean(SKIP_AD_NOTIFICATION, true);
-        bDisclosureAccepted = mPreference.getBoolean(ACCESSIBILITY_DISCLOSURE_ACCEPTED, false);
+        // Preserve all V1 keys and values. Read-only upgrade; never rewrite on startup.
+        bSkipAdNotification = readBoolean(SKIP_AD_NOTIFICATION, true);
+        bDisclosureAccepted = readBoolean(ACCESSIBILITY_DISCLOSURE_ACCEPTED, false);
         if(BuildConfig.M5_BENCHMARK_ENABLED && context.getPackageName().equals("com.zfdang.touchhelper.m0")) {
             // Explicitly consented disposable fixture run, not real app disclosure.
             bDisclosureAccepted=true;
             bSkipAdNotification=false;
         }
-
-        // initial duration of skip ad process
-        iSkipAdDuration = mPreference.getInt(SKIP_AD_DURATION, 4);
-
-        // init whitelist of packages
-        Set<String> storedWhitelist = mPreference.getStringSet(WHITELIST_PACKAGE, null);
-        if (storedWhitelist != null) {
-            setWhiteListPackages = new HashSet<>(storedWhitelist);
-        } else {
-            // first run only: default the whitelist to all system packages.
-            setWhiteListPackages = querySystemLauncherPackages();
+        iSkipAdDuration=4;
+        try {iSkipAdDuration=mPreference.getInt(SKIP_AD_DURATION,4);}
+        catch(ClassCastException invalid){Log.w(TAG,"Invalid duration type");}
+        // Match the existing settings slider (1-10 s); keep the raw value for repair/rollback.
+        if(iSkipAdDuration<1||iSkipAdDuration>10)iSkipAdDuration=4;
+        try {
+            Set<String> storedWhitelist=mPreference.getStringSet(WHITELIST_PACKAGE,null);
+            setWhiteListPackages=storedWhitelist==null?querySystemLauncherPackages():new HashSet<>(storedWhitelist);
+        } catch(ClassCastException invalid) {
+            // A corrupt exclusion list must not expand the set of apps that can be clicked.
+            setWhiteListPackages=querySystemLauncherPackages();
+            bDisclosureAccepted=false;
+            Log.w(TAG,"Invalid whitelist type; accessibility disclosure disabled for this run");
         }
+        // Distinguish a missing keyword setting (first run) from an explicitly empty list.
+        // Malformed configured keywords fail closed; no implicit default is activated.
+        listKeyWords=Collections.emptyList();
+        try {
+            if(!mPreference.contains(KEY_WORDS_LIST))listKeyWords=Collections.singletonList("\u8df3\u8fc7");
+            else listKeyWords=LegacyRuleCodec.keywords(mPreference.getString(KEY_WORDS_LIST,null));
+        } catch(RuntimeException invalid){Log.w(TAG,"Invalid persisted keywords");}
 
-        // init key words
-        String json = mPreference.getString(KEY_WORDS_LIST, "[\"跳过\"]");
-        List<String> stored = null;
-        if(json != null) {
-            try {
-                Type type = new TypeToken<ArrayList<String>>() {}.getType();
-                stored = mJson.fromJson(json, type);
-            } catch (JsonSyntaxException e) {
-                Log.d(TAG, Utilities.getTraceStackInString(e));
-            }
-        }
-        if (stored != null && !stored.isEmpty()) {
-            List<String> cleaned = new ArrayList<>();
-            for (String s : stored) {
-                if (s != null && !s.trim().isEmpty() && !cleaned.contains(s.trim())) {
-                    cleaned.add(s.trim());
-                }
-            }
-            listKeyWords = Collections.unmodifiableList(cleaned);
-        } else {
-            listKeyWords = Collections.singletonList("跳过");
-        }
+        mapPackageWidgets=new TreeMap<>();
+        try {
+            String json=mPreference.getString(PACKAGE_WIDGETS,null);
+            if(json!=null)mapPackageWidgets=LegacyRuleCodec.widgets(json,mJson);
+        } catch(RuntimeException invalid){Log.w(TAG,"Invalid persisted widgets; original retained");}
 
-        // load activity widgets with JSON corruption protection
-        json = mPreference.getString(PACKAGE_WIDGETS, null);
-        mapPackageWidgets = new TreeMap<>();
-        if (json != null) {
-            try {
-                Type type = new TypeToken<TreeMap<String, Set<PackageWidgetDescription>>>() {}.getType();
-                TreeMap<String, Set<PackageWidgetDescription>> parsed = mJson.fromJson(json, type);
-                if (parsed != null) {
-                    mapPackageWidgets = parsed;
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Corrupted PACKAGE_WIDGETS in preferences: " + e.getMessage());
-            }
-        }
+        mapPackagePositions=new TreeMap<>();
+        try {
+            String json=mPreference.getString(PACKAGE_POSITIONS,null);
+            if(json!=null)mapPackagePositions=LegacyRuleCodec.positions(json,mJson);
+        } catch(RuntimeException invalid){Log.w(TAG,"Invalid persisted positions; original retained");}
+    }
 
-        // load activity positions with JSON corruption protection
-        json = mPreference.getString(PACKAGE_POSITIONS, null);
-        mapPackagePositions = new TreeMap<>();
-        if (json != null) {
-            try {
-                Type type = new TypeToken<TreeMap<String, PackagePositionDescription>>() {}.getType();
-                TreeMap<String, PackagePositionDescription> parsed = mJson.fromJson(json, type);
-                if (parsed != null) {
-                    mapPackagePositions = parsed;
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Corrupted PACKAGE_POSITIONS in preferences: " + e.getMessage());
-            }
-        }
+    private boolean readBoolean(String key,boolean fallback) {
+        try{return mPreference.getBoolean(key,fallback);}
+        catch(ClassCastException invalid){Log.w(TAG,"Invalid boolean type: "+key);return fallback;}
     }
 
     private static Set<String> querySystemLauncherPackages() {
@@ -247,24 +216,21 @@ public class Settings {
     }
 
     public synchronized String getPackageWidgetsInString() {
-        return mJson.toJson(mapPackageWidgets);
+        // Expose the original wire text for copy/export/repair, even if load rejected it.
+        // Loading does not normalize or discard unknown fields and whitespace.
+        try {return mPreference.getString(PACKAGE_WIDGETS,"{}");}
+        catch(ClassCastException invalid){return mJson.toJson(mapPackageWidgets);}
     }
 
     public synchronized boolean setPackageWidgetsInString(String value) {
-        if (value != null) {
-            try {
-                Type type = new TypeToken<TreeMap<String, Set<PackageWidgetDescription>>>() {}.getType();
-                TreeMap<String, Set<PackageWidgetDescription>> parsed = mJson.fromJson(value, type);
-                if (parsed != null) {
-                    setPackageWidgets(parsed);
-                    return true;
-                }
-            } catch (JsonSyntaxException e) {
-                Log.d(TAG, Utilities.getTraceStackInString(e));
-                return false;
-            }
-        }
-        return false;
+        // Validate the entire candidate before changing either live rules or stored V1 text.
+        // The existing editor is the explicit user confirmation; no startup migration.
+        final Map<String,Set<PackageWidgetDescription>> parsed;
+        try {parsed=LegacyRuleCodec.widgets(value,mJson);}
+        catch(RuntimeException invalid){Log.w(TAG,"Rejected invalid widget import");return false;}
+        mPreference.edit().putString(PACKAGE_WIDGETS,value).apply();
+        mapPackageWidgets=parsed;
+        return true;
     }
 
     // map of key package positions

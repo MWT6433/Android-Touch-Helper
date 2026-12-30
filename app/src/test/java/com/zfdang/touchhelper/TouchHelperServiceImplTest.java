@@ -87,6 +87,13 @@ public class TouchHelperServiceImplTest {
         service = Robolectric.setupService(RootService.class);
         // the in-app disclosure has been confirmed for all tests but the ones about it
         Settings.getInstance().setDisclosureAccepted(true);
+        // Historical service contract tests exercise LEGACY even when the Gradle
+        // candidate is compiled with the production guard. The M63/M64 guarded
+        // event tests explicitly select PRODUCTION/PRODUCTION_FIXTURE below;
+        // M63PolicyTest separately checks BuildConfig-to-GuardMode selection.
+        Field backend=TouchHelperService.class.getDeclaredField("serviceImpl");
+        backend.setAccessible(true);
+        backend.set(service,new TouchHelperServiceImpl(service,GuardMode.LEGACY));
         service.onServiceConnected();
         impl = (TouchHelperServiceImpl) getFrom(TouchHelperService.class, service, "serviceImpl");
         assertNotNull(impl);
@@ -1539,6 +1546,26 @@ public class TouchHelperServiceImplTest {
         ShadowSystemClock.advanceBy(Duration.ofMillis(600));
         assertEquals(ActionExecutor.ClickResult.NONE,action.clickGuarded(node,false,"test",session,n->true,guard));
         assertEquals(1,clicks.get());assertEquals(1,gestures());
+    }
+
+    @Test public void m64ProductionServiceLoadsImportedV1RuleWithoutRewritingIt() throws Exception {
+        String imported="{\""+AD_PKG+"\":[{\"packageName\":\""+AD_PKG+"\",\"activityName\":\"\",\"idName\":\""+AD_PKG+":id/skip\",\"position\":{\"left\":1,\"top\":2,\"right\":30,\"bottom\":40},\"onlyClick\":false}]}";
+        Settings settings=Settings.getInstance();
+        String previous=settings.getPackageWidgetsInString();
+        try {
+            assertTrue(settings.setPackageWidgetsInString(imported));
+            useGuardMode(GuardMode.PRODUCTION);
+            AtomicInteger clicks=new AtomicInteger();
+            AccessibilityNodeInfo target=guardedNode(AD_PKG,17,new Rect(800,100,1000,180),clicks);
+            target.setText("Loading");service.activeRoot=target;
+            impl.onAccessibilityEvent(stateChanged(AD_PKG,AD_ACTIVITY));awaitExecutor();
+            assertEquals(1,clicks.get());assertEquals(imported,settings.getPackageWidgetsInString());
+            assertEquals(new Rect(1,2,30,40),settings.getPackageWidgets().get(AD_PKG).iterator().next().position);
+        } finally {
+            // Settings is a process singleton under Robolectric; do not leak fixture
+            // data into unrelated legacy or guarded event scenarios.
+            assertTrue(settings.setPackageWidgetsInString(previous));
+        }
     }
 
     @Test public void m63DisabledFirstKeywordDoesNotHideValidSibling() throws Exception {
