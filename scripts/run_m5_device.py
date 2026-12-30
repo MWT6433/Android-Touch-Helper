@@ -13,7 +13,7 @@ NAMES={"A":"A-original.apk","B":"B-guarded-java.apk","C":"C-active-rust.apk"}
 ORDERS=("ABC","BCA","CAB")
 FINAL=re.compile(r"trial=(\S+) scenario=(\S+) event=FINAL cause=(\S+) elapsed_ms=(-?\d+) intended=(\d+) wrong=(\d+) created_ms=(\d+) shown_ms=(\d+) final_ms=(\d+)")
 ACTION=re.compile(r"action route=(java|rust|fallback) at=(\d+) us=(\d+) gesture=([01])")
-SCAN=re.compile(r"scan route=(java|rust|fallback) at=(\d+) start=(\d+) us=(\d+) nodes=(\d+) batches=(\d+) jni_us=(\d+) status=(\w+)")
+SCAN=re.compile(r"scan route=(java|rust|fallback) at=(\d+) start=(\d+) us=(\d+) nodes=(\d+) batches=(\d+) jni_us=(\d+) status=(\w+)(?: child_reads=(-?\d+))?")
 PREP=re.compile(r"prepare route=rust at=(\d+) us=(\d+) ok=([01])(?: reason=(\w+))?")
 
 def parse_metrics(logs,created,final):
@@ -25,7 +25,7 @@ def parse_metrics(logs,created,final):
     for m in SCAN.finditer(logs):
         if created<=int(m[3])<=final:
             scans.append({"route":m[1],"at_ms":int(m[2]),"start_ms":int(m[3]),"us":int(m[4]),
-                          "nodes":int(m[5]),"batches":int(m[6]),"jni_us":int(m[7]),"status":m[8]})
+                          "nodes":int(m[5]),"batches":int(m[6]),"jni_us":int(m[7]),"status":m[8],"child_reads":int(m[9]) if m[9] is not None else None})
     for m in PREP.finditer(logs):
         if created<=int(m[1])<=final:
             prepare.append({"at_ms":int(m[1]),"us":int(m[2]),"ok":int(m[3]),"reason":m[4] or "unrecorded"})
@@ -35,9 +35,11 @@ def stats(xs):
     return {"n":len(xs),"median":statistics.median(xs) if xs else None,
             "min":min(xs) if xs else None,"max":max(xs) if xs else None}
 
-def summarize(runs):
+def summarize(runs,names=None,instrumented=None):
+    names=names or NAMES
+    instrumented=set(instrumented or ("B","C"))
     out={}
-    for group in NAMES:
+    for group in names:
         rr=[r for r in runs if r["backend"]==group]
         positives=[r for r in rr if r["scenario"] in ("normal","crowded","composite")]
         route={k:sum(a["route"]==k for r in rr for a in r.get("metrics",{}).get("actions",[]))
@@ -46,7 +48,7 @@ def summarize(runs):
                     "missing":sum(r["cause"]=="missing_marker" for r in rr),
                     "positive_success":sum(r["cause"]=="skip" for r in positives),"positive_total":len(positives),
                     "issued_route_markers":route,"successful_positive_without_route_marker":
-                    sum(r["cause"]=="skip" and not r.get("metrics",{}).get("actions") for r in positives) if group!="A" else None,
+                    sum(r["cause"]=="skip" and not r.get("metrics",{}).get("actions") for r in positives) if group in instrumented else None,
                     "first_normal_ms":stats([r["elapsed_ms"] for r in rr if r["cold_service"] and r["cause"]=="skip"])}
         out[group]["scenarios"]={sc:{"total":sum(r["scenario"]==sc for r in rr),
                                      "skip":sum(r["scenario"]==sc and r["cause"]=="skip" for r in rr),
@@ -61,11 +63,18 @@ def main():
     for name in ("adb","serial","aapt2","apk-dir","output"):p.add_argument("--"+name,required=True)
     p.add_argument("--approved",action="store_true")
     p.add_argument("--corrected",action="store_true",help="Use C-active-rust-fixed.apk, balanced short confirmation")
+    p.add_argument("--m51",action="store_true",help="Paired Java/Rust before-after release short benchmark")
 
     a=p.parse_args()
     if not a.approved:p.error("Explicit M5 device consent required")
     names=dict(NAMES)
     orders=ORDERS
+    instrumented={"B","C"}
+    if a.corrected and a.m51:p.error("choose corrected or m51")
+    if a.m51:
+        names={"A":"B-guarded-java.apk","B":"B-m51-java.apk","C":"C-active-rust-fixed.apk","D":"C-m51-rust.apk"}
+        orders=("ABCD","DCBA")
+        instrumented=set(names)
     if a.corrected:
         names["C"]="C-active-rust-fixed.apk"
         orders=("CAB","ABC","BCA")
@@ -126,12 +135,13 @@ def main():
     report={"scope":"isolated synthetic equal release-build A/B/C; no real app/battery claim",
             "device":{"model":adb("shell","getprop","ro.product.model"),"android":adb("shell","getprop","ro.build.version.release"),
                       "sdk":adb("shell","getprop","ro.build.version.sdk")},
-            "orders":list(orders),"corrected":a.corrected,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
+            "orders":list(orders),"corrected":a.corrected,"m51":a.m51,"backend_names":names,"apks":apks,"runs":[],"blocks":[],"restored":False,"removed":False}
     prefix=uuid.uuid4().hex[:10]
     def save():
-        report["summary"]=summarize(report["runs"])
+        report["summary"]=summarize(report["runs"],names,instrumented)
         out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     def trial(backend,scenario,round_no,idx,cold=False):
+        heartbeat()
         token=f"{prefix}-{backend}-{round_no}-{idx}"
         adb("shell","input","keyevent","KEYCODE_HOME");adb("shell","am","force-stop",FIXTURE);time.sleep(.25)
         started=adb("shell","am","start","-W","-n",FIXTURE_ACTIVITY,"--es","trial",token,"--es","scenario",scenario)
@@ -149,7 +159,7 @@ def main():
         if row:
             r.update(cause=row[3],elapsed_ms=int(row[4]),intended=int(row[5]),wrong=int(row[6]),
                      created_ms=int(row[7]),shown_ms=int(row[8]),final_ms=int(row[9]))
-            if backend in ("B","C"):
+            if backend in instrumented:
                 process=pid(APP)
                 logs=adb("logcat","-d","--pid",process,"-v","brief","-s","M5Perf:I","*:S")
                 r["metrics"]=parse_metrics(logs,r["created_ms"],r["final_ms"])
@@ -158,7 +168,45 @@ def main():
         if r["cause"]=="missing_marker" or r["wrong"]!=0:raise RuntimeError("Failed fixture marker or wrong click; stop and restore")
         return r
     touched_app=False;touched_fixture=False
+    watchdog_marker=None
+    watchdog_script=None
+    def heartbeat():
+        if watchdog_marker:
+            adb("shell","date +%s > "+shlex.quote(watchdog_marker))
+    def arm_watchdog():
+        nonlocal watchdog_marker,watchdog_script
+        if not a.m51:return
+        if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing M5.1 without restoration failsafe")
+        stem="/data/local/tmp/touchhelper-m51-"+prefix
+        watchdog_marker=stem+".heartbeat";watchdog_script=stem+".sh"
+        source=Path(__file__).with_name("m51_restore_watchdog.sh").read_text(encoding="utf-8")
+        adb("shell","printf %s "+shlex.quote(source)+" > "+shlex.quote(watchdog_script))
+        adb("shell","sh -n "+shlex.quote(watchdog_script))
+        heartbeat()
+        original_on="1" if any(x.startswith(ORIGINAL+"/") for x in before) else "0"
+        launch="nohup sh "+shlex.quote(watchdog_script)+" "+shlex.quote(watchdog_marker)+" "+shlex.quote(watchdog_script)+" "+original_on+" </dev/null >/dev/null 2>&1 & echo $!"
+        watch_pid=adb("shell",launch)
+        if not re.fullmatch(r"\d+",watch_pid):raise RuntimeError("Watchdog launch failed")
+        adb("shell","kill -0 "+watch_pid)
+        report["watchdog_armed"]=True;save()
+    def disarm_watchdog():
+        if not watchdog_marker:return
+        adb("shell","rm -f "+shlex.quote(watchdog_marker))
+        if not report.get("watchdog_armed"):
+            adb("shell","rm -f "+shlex.quote(watchdog_script))
+            report["watchdog_disarmed"]=True
+            return
+        # The watchdog exits on its next 5-second poll and removes its own source.
+        for _ in range(8):
+            exists=adb("shell","if [ -e "+shlex.quote(watchdog_script)+" ]; then echo yes; else echo no; fi")
+            if exists=="no":
+                report["watchdog_disarmed"]=True
+                return
+            time.sleep(1)
+        raise RuntimeError("Watchdog exit could not be verified")
+
     try:
+        arm_watchdog()
         touched_fixture=True
         if "Success" not in adb("install",str(apkdir/"fixture.apk"),timeout=90):raise RuntimeError("Fixture install failed")
         set_services(others)
@@ -166,11 +214,12 @@ def main():
             r=trial("OFF",scenario,0,idx)
             if r["intended"] or r["cause"]!=("transition" if scenario=="fast_transition" else "timeout"):raise RuntimeError("OFF control invalid")
         for round_no,order in enumerate(orders,1):
-            rest=(["crowded","composite","fast_transition"] if a.corrected else ["normal","crowded","crowded","composite","fast_transition","noad"])
+            rest=(["crowded","composite","fast_transition"] if (a.corrected or a.m51) else ["normal","crowded","crowded","composite","fast_transition","noad"])
             random.Random(20261231+round_no).shuffle(rest)
             scenarios=["normal"]+rest
             for backend in order:
                 print(f"round={round_no} backend={backend} scenarios={','.join(scenarios)}",flush=True)
+                heartbeat()
                 touched_app=True
                 if "Success" not in adb("install",str(apkdir/names[backend]),timeout=90):raise RuntimeError("Install failed")
                 # Android may discard enabled service entries for freshly installed/stopped
@@ -195,7 +244,7 @@ def main():
                 if "Success" not in adb("uninstall",APP):raise RuntimeError("Test uninstall failed")
                 touched_app=False
                 if not block["positive_success"]:raise RuntimeError("No positive success in block")
-                if a.corrected and backend=="C" and not any(
+                if ((a.corrected and backend=="C") or (a.m51 and backend in ("C","D"))) and not any(
                     marker["route"]=="rust" for r in report["runs"][first:] for marker in r.get("metrics",{}).get("actions",[])):
                     raise RuntimeError("Corrected C still produced no Rust action marker; stop and diagnose")
         report["completed"]=True
@@ -213,7 +262,11 @@ def main():
                     if touched and installed(pkg):adb("uninstall",pkg)
                 except Exception:cleanup_errors.append(pkg)
             report["removed"]=not cleanup_errors and not installed(APP) and not installed(FIXTURE) and installed(ORIGINAL)
-            save();print(json.dumps({"summary":report["summary"],"restored":report["restored"],"removed":report["removed"],
+            try:
+                if report["restored"] and report["removed"]:disarm_watchdog()
+            finally:
+                save()
+            print(json.dumps({"summary":report["summary"],"restored":report["restored"],"removed":report["removed"],
                                     "completed":report.get("completed",False)},indent=2),flush=True)
             if not report["restored"] or not report["removed"]:raise RuntimeError("Restoration incomplete")
 

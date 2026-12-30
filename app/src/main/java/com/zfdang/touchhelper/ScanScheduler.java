@@ -90,6 +90,13 @@ final class ScanScheduler {
         final boolean startDrain;
         final long epoch=generation.getAsLong();
         synchronized (scanLock) {
+            if(epoch!=generation.getAsLong()){AccessibilityNodes.recycle(root);return;}
+            // A newer epoch invalidates every old sticky and content scan alike.
+            // Recycle stale work now, rather than submitting harmless but costly drain tasks.
+            for(Iterator<PendingScan> it=pendingScans.iterator();it.hasNext();) {
+                PendingScan queued=it.next();
+                if(queued.generation!=epoch){it.remove();AccessibilityNodes.recycle(queued.root);}
+            }
             for (PendingScan queued : pendingScans) {
                 // AccessibilityNodeInfo.equals() compares the source view id and window id
                 if (root.equals(queued.root)) {
@@ -151,7 +158,9 @@ final class ScanScheduler {
     private void drainPendingScans() {
         PendingScan scan;
         synchronized (scanLock) {
-            scan = pendingScans.pollFirst();
+            long epoch=generation.getAsLong();
+            while((scan=pendingScans.pollFirst())!=null&&scan.generation!=epoch)
+                AccessibilityNodes.recycle(scan.root);
             if (scan == null) {
                 drainScheduled = false;
                 return;

@@ -51,8 +51,13 @@ final class ActionExecutor {
     static String clickKey(AccessibilityNodeInfo node) {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
+        return clickKey(node.getClassName(),node.getViewIdResourceName(),bounds);
+    }
+
+    /** Identical ledger key from an already-read snapshot; no second node lookup. */
+    static String clickKey(CharSequence className,String id,Rect bounds) {
         StringBuilder key = new StringBuilder(96);
-        key.append(node.getClassName()).append('|').append(node.getViewIdResourceName()).append('|')
+        key.append(className).append('|').append(id).append('|')
                 .append(bounds.left).append(',').append(bounds.top).append(',')
                 .append(bounds.right).append(',').append(bounds.bottom);
         return key.toString();
@@ -189,10 +194,20 @@ final class ActionExecutor {
     }
     ClickResult clickGuarded(AccessibilityNodeInfo node, boolean gestureOnly, String toast,
                              ClickSession session, Recheck rule, LiveTarget guard,String route) {
+        return clickGuarded(node,gestureOnly,toast,session,rule,guard,route,null,null);
+    }
+
+    /** For a native ticket, bind the first live validation to its exact snapshot key and
+     * confirm only after that validation. The second live validation and final foreground
+     * check still run after the native authorization, immediately before dispatch. */
+    ClickResult clickGuarded(AccessibilityNodeInfo node, boolean gestureOnly, String toast,
+                             ClickSession session, Recheck rule, LiveTarget guard,String route,
+                             String expectedKey,Runnable authorize) {
         long actionStart=M5Metrics.start();
         if (!guard.validate(node,rule)) return ClickResult.NONE;
         String key=clickKey(node);
-        if (!canClick(key,session)) return ClickResult.NONE;
+        if ((expectedKey!=null&&!expectedKey.equals(key)) || !canClick(key,session)) return ClickResult.NONE;
+        if(authorize!=null)authorize.run();
         ClickAttempt attempt=session.clickedWidgets.get(key);
         int done=attempt==null ? 0 : attempt.attempts;
         long priorTime=attempt==null?0:attempt.lastUptime;

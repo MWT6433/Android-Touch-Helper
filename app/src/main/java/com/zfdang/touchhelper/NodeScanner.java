@@ -30,18 +30,24 @@ final class NodeScanner {
     private final Supplier<List<String>> keywordSource;
     private RustActiveScan active;
     private ClickSession nativeFailed;
+    private M4Rules.Snapshot guardedRules;
     synchronized void closeNative() {
         if(active!=null){active.close();active=null;}
     }
-    private synchronized RustActiveScan active(ClickSession session,LiveTarget guard,Object ks,Object ws,
-                                                 List<String> keywords,Set<PackageWidgetDescription> widgets,boolean byKeyword) {
+    private synchronized RustActiveScan active(ClickSession session,LiveTarget guard,M4Rules.Snapshot rules) {
         if(nativeFailed==session||!guard.current())return null;
-        if(active!=null&&active.matches(session,guard,ks,ws,byKeyword))return active;
-        closeNative();
+        if(active!=null&&active.matches(session,guard,rules))return active;
+        // The worker is serial. A fresh context and ticket namespace can be started
+        // on the same compiled rule handle if the exact immutable snapshot is unchanged.
+        NativeBatchMatcher reuse=null;
+        if(active!=null&&active.sameRules(session,rules)){
+            reuse=active.matcher;
+            active=null; // transfer ownership; the new adapter closes it on failure
+        } else closeNative();
         long prep=M5Metrics.start();
         try {
-            active=new RustActiveScan(session,guard,ks,ws,keywords,widgets,byKeyword,SelfPackageName);
-            M5Metrics.prepare(prep,true,"ok");
+            active=new RustActiveScan(session,guard,rules,SelfPackageName,reuse);
+            M5Metrics.prepare(prep,true,reuse==null?"ok":"reused");
             return active;
         } catch(RuntimeException|LinkageError e) {
             String reason=e.getMessage();
@@ -82,12 +88,15 @@ final class NodeScanner {
         final RuleEvaluator.KeywordMatcher keywords;
         if(guard!=null) {
             List<String> original=keywordSource.get();
-            Object originalWidgets=widgets;
-            List<String> safe=M4Rules.keywords(byKeyword?original:Collections.emptyList());
-            widgets=M4Rules.widgets(widgets,guard.pkg,guard.activity);
-            if(widgets.isEmpty())widgets=null;
-            keywords=byKeyword?ruleEvaluator.compileKeywords(safe):null;
-            RustActiveScan nativeScan=BuildConfig.RUST_ACTIVE_ENABLED?active(session,guard,original,originalWidgets,safe,widgets,byKeyword):null;
+            Set<PackageWidgetDescription> originalWidgets=widgets;
+            M4Rules.Snapshot rules=guardedRules;
+            if(rules==null||!rules.matches(original,originalWidgets,byKeyword,guard.pkg,guard.activity)) {
+                rules=new M4Rules.Snapshot(original,originalWidgets,byKeyword,guard.pkg,guard.activity,ruleEvaluator);
+                guardedRules=rules;
+            }
+            widgets=rules.widgets;
+            keywords=rules.matcher;
+            RustActiveScan nativeScan=BuildConfig.RUST_ACTIVE_ENABLED?active(session,guard,rules):null;
             if(nativeScan!=null) {
                 // On failure, never replay an already-issued action in the same traversal.
                 // A subsequent fresh traversal falls back to the guarded Java implementation.
@@ -97,7 +106,7 @@ final class NodeScanner {
                     if(result==RustActiveScan.ScanResult.FAILED_BEFORE_ACTION&&guard.foreground()) {
                         AccessibilityNodeInfo fresh=service.getRootInActiveWindow();
                         if(fresh!=null) {
-                            if(guard.sameWindow(fresh))scan(fresh,widgets,byKeyword,guard);
+                            if(guard.sameWindow(fresh))scan(fresh,originalWidgets,byKeyword,guard);
                             else AccessibilityNodes.recycle(fresh);
                         }
                     }
@@ -119,6 +128,8 @@ final class NodeScanner {
         AccessibilityNodeInfo keywordCandidate = null;
         boolean handled = false;
         int visited = 0;
+        boolean[] fetched=guard==null?null:new boolean[1];
+        int[] childReads=guard==null?null:new int[1];
         long scanStart=M5Metrics.start();
         try {
             while (running.getAsBoolean() && sessionSupplier.get() == session && (guard==null||guard.current())) {
@@ -133,8 +144,11 @@ final class NodeScanner {
                     break;
                 }
                 boolean isCandidate = false;
+                // Reuse children only in the guarded path, where their later click
+                // requires fresh live validation. Preserve ordinary Java traversal.
+                if(fetched!=null)fetched[0]=false;
                 if (keywords != null && keywordCandidate == null
-                        && (matchesKeyword(node, keywords, session) || matchesCompositeKeyword(node, keywords, session))) {
+                        && (matchesKeyword(node, keywords, session) || matchesCompositeKeyword(node, keywords, session,guard==null?null:queue,fetched,childReads))) {
                     if (widgets == null) {
                         clickKeywordNode(node, keywords, session,guard);
                         handled = true;
@@ -144,9 +158,10 @@ final class NodeScanner {
                     keywordCandidate = node;
                     isCandidate = true;
                 }
-                final int childCount = node.getChildCount();
+                final int childCount = fetched!=null&&fetched[0]?0:node.getChildCount();
                 for (int n = 0; n < childCount; n++) {
                     if(guard!=null&&queue.size()>=2048){handled=true;break;}
+                    if(childReads!=null)childReads[0]++;
                     AccessibilityNodeInfo child = node.getChild(n);
                     if (child != null) {
                         queue.add(child);
@@ -168,7 +183,7 @@ final class NodeScanner {
                 AccessibilityNodes.recycle(node);
             }
             if (shadow != null) shadow.close();
-            if(guard!=null) M5Metrics.scan(BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java",scanStart,visited,0,0,"complete");
+            if(guard!=null) M5Metrics.scan(BuildConfig.RUST_ACTIVE_ENABLED?"fallback":"java",scanStart,visited,0,0,"complete",childReads[0]);
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "traversal visited " + visited + " nodes");
             }
@@ -204,7 +219,8 @@ final class NodeScanner {
     /**
      * 检查复合控件：当当前容器本身没有文本时，检查其直接子节点的文本拼接后是否匹配跳过关键字（如子控件1:"跳", 子控件2:"过"）。
      */
-    private boolean matchesCompositeKeyword(AccessibilityNodeInfo node, RuleEvaluator.KeywordMatcher keywords, ClickSession session) {
+    private boolean matchesCompositeKeyword(AccessibilityNodeInfo node, RuleEvaluator.KeywordMatcher keywords, ClickSession session,
+                                            ArrayDeque<AccessibilityNodeInfo> reuse,boolean[] fetched,int[] childReads) {
         if (node == null || keywords == null || keywords.isEmpty()) {
             return false;
         }
@@ -223,19 +239,22 @@ final class NodeScanner {
         }
 
         List<CharSequence> childTexts = new ArrayList<>(childCount);
-        for (int i = 0; i < childCount; i++) {
-            AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null) {
-                CharSequence text = child.getText();
-                if (text != null && text.length() > 0) {
-                    childTexts.add(text);
-                } else {
-                    CharSequence desc = child.getContentDescription();
-                    if (desc != null && desc.length() > 0) {
-                        childTexts.add(desc);
-                    }
-                }
-                AccessibilityNodes.recycle(child);
+        java.util.function.Consumer<AccessibilityNodeInfo> readLabel=child->{
+            CharSequence text=child.getText();
+            if(text!=null&&text.length()>0)childTexts.add(text);
+            else {
+                CharSequence desc=child.getContentDescription();
+                if(desc!=null&&desc.length()>0)childTexts.add(desc);
+            }
+        };
+        if(reuse!=null&&reuse.size()+childCount<=2048) {
+            ScanChildren.enqueue(childCount,i->{childReads[0]++;return node.getChild(i);},reuse,2048,readLabel);
+            fetched[0]=true;
+        } else {
+            for(int i=0;i<childCount;i++){
+                if(childReads!=null)childReads[0]++;
+                AccessibilityNodeInfo child=node.getChild(i);
+                if(child!=null)try{readLabel.accept(child);}finally{AccessibilityNodes.recycle(child);}
             }
         }
         if (childTexts.size() < 2) {

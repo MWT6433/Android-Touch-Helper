@@ -3,6 +3,8 @@ package com.zfdang.touchhelper;
 import android.graphics.Rect;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Objects;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -36,6 +38,32 @@ final class M4Rules {
                 .thenComparing(w->w.clickable));
         return new LinkedHashSet<>(result);
     }
+    /** The settings service replaces immutable input collections wholesale. Reuse only
+     * on identical sources, exact target scope and matching mode. No mutation of V1. */
+    static final class Snapshot {
+        private final List<String> source;
+        private final Set<PackageWidgetDescription> widgetSource;
+        final boolean byKeyword;
+        private final String pkg,activity;
+        final List<String> keywords;
+        final Set<PackageWidgetDescription> widgets;
+        final RuleEvaluator.KeywordMatcher matcher;
+        Snapshot(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
+                 String pkg,String activity,RuleEvaluator evaluator) {
+            this.source=source;this.widgetSource=widgetSource;this.byKeyword=byKeyword;
+            this.pkg=pkg;this.activity=activity;
+            keywords=Collections.unmodifiableList(M4Rules.keywords(byKeyword?source:Collections.emptyList()));
+            Set<PackageWidgetDescription> filtered=M4Rules.widgets(widgetSource,pkg,activity);
+            widgets=filtered.isEmpty()?null:Collections.unmodifiableSet(filtered);
+            matcher=byKeyword?evaluator.compileKeywords(keywords):null;
+        }
+        boolean matches(List<String> source,Set<PackageWidgetDescription> widgetSource,boolean byKeyword,
+                        String pkg,String activity) {
+            return this.source==source&&this.widgetSource==widgetSource&&this.byKeyword==byKeyword
+                    &&Objects.equals(this.pkg,pkg)&&Objects.equals(this.activity,activity);
+        }
+    }
+
     private static boolean set(String s){return s!=null&&!s.isEmpty();}
     private static String safe(String s){return s==null?"":s;}
     private static String bounds(Rect r){return r==null?"":r.left+","+r.top+","+r.right+","+r.bottom;}

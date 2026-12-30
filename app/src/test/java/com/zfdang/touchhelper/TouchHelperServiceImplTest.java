@@ -1218,4 +1218,52 @@ public class TouchHelperServiceImplTest {
         } finally {shadowOf(display).setRotation(prior);}
     }
 
+
+    @Test public void m51NativeAuthorizationRequiresExactKeyAndRechecksAfterConfirm() {
+        AtomicInteger clicks=new AtomicInteger(), authorizations=new AtomicInteger(), checks=new AtomicInteger();
+        AccessibilityNodeInfo node=guardedNode(AD_PKG,31,new Rect(10,10,100,80),clicks);
+        service.activeRoot=node;
+        java.util.concurrent.atomic.AtomicBoolean current=new java.util.concurrent.atomic.AtomicBoolean(true);
+        long now=android.os.SystemClock.uptimeMillis();
+        LiveTarget guard=new LiveTarget(service,AD_PKG,AD_ACTIVITY,31,1,now+10000,current::get);
+        ActionExecutor executor=new ActionExecutor(service,p->true,s->{});
+        ActionExecutor.ClickSession session=new ActionExecutor.ClickSession();
+        assertEquals(ActionExecutor.ClickResult.NONE,executor.clickGuarded(node,false,"test",session,
+                n->true,guard,"rust","wrong-key",authorizations::incrementAndGet));
+        assertEquals(0,authorizations.get());
+        assertEquals(ActionExecutor.ClickResult.NONE,executor.clickGuarded(node,false,"test",session,n->true,
+                guard,"rust",ActionExecutor.clickKey(node),()->{authorizations.incrementAndGet();current.set(false);}));
+        assertEquals(1,authorizations.get());assertEquals(0,clicks.get());
+        current.set(true);
+        assertEquals(ActionExecutor.ClickResult.CLICKED,executor.clickGuarded(node,false,"test",session,
+                n->{checks.incrementAndGet();return true;},guard,"rust",ActionExecutor.clickKey(node),authorizations::incrementAndGet));
+        assertEquals(2,authorizations.get());assertEquals(2,checks.get());assertEquals(1,clicks.get());
+        assertEquals(ActionExecutor.ClickResult.NONE,executor.clickGuarded(node,false,"test",session,n->true,
+                guard,"rust",ActionExecutor.clickKey(node),authorizations::incrementAndGet));
+        assertEquals(2,authorizations.get()); // Java ledger refuses before native confirm
+    }
+
+    @Test public void m51SchedulerDropsOldEpochIncludingStickyScans() throws Exception {
+        java.util.concurrent.atomic.AtomicLong epoch=new java.util.concurrent.atomic.AtomicLong(1);
+        java.util.concurrent.atomic.AtomicLong seen=new java.util.concurrent.atomic.AtomicLong();
+        AtomicInteger delivered=new AtomicInteger();
+        CountDownLatch blocked=new CountDownLatch(1),release=new CountDownLatch(1),done=new CountDownLatch(1);
+        ScheduledExecutorService worker=java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        try {
+            worker.execute(()->{blocked.countDown();try{release.await();}catch(InterruptedException e){Thread.currentThread().interrupt();}});
+            assertTrue(blocked.await(3,TimeUnit.SECONDS));
+            ScanScheduler scheduler=new ScanScheduler(()->worker,()->null,()->true,
+                    (n,w,k,g)->{seen.set(g);delivered.incrementAndGet();AccessibilityNodes.recycle(n);done.countDown();},()->{},epoch::get);
+            scheduler.scheduleTraversal(guardedNode(AD_PKG,41,new Rect(1,1,10,10),null),null,true,true);
+            assertEquals(1,scheduler.pendingScanCount());
+            epoch.set(2);
+            scheduler.scheduleTraversal(guardedNode(AD_PKG,42,new Rect(1,1,10,10),null),null,true,true);
+            assertEquals(1,scheduler.pendingScanCount()); // previous sticky work is already obsolete
+            release.countDown();
+            assertTrue(done.await(3,TimeUnit.SECONDS));
+            assertEquals(2L,seen.get());
+            assertEquals(1,delivered.get());
+        } finally {release.countDown();worker.shutdownNow();}
+    }
+
 }

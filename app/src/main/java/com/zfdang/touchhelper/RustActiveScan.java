@@ -6,8 +6,8 @@ import android.util.Log;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicLong;
@@ -16,34 +16,39 @@ import com.zfdang.touchhelper.ActionExecutor.ClickResult;
 
 /** Experimental active Rust decisions. Java owns every live node and all device actions. */
 final class RustActiveScan implements AutoCloseable {
-    private static final int BATCH=16, MAX_LIVE_NODES=2048, MAX_QUEUED_NODES=2048;
+    private static final int MAX_LIVE_NODES=2048, MAX_QUEUED_NODES=2048;
+    // First screenfuls often have only a few nodes. Keep the initial batch small;
+    // grow for deeper trees without one JNI round trip per node.
+    static int batchLimit(int visited){return visited==0?4:visited<16?12:32;}
     static final AtomicLong nativeBatches=new AtomicLong(), candidates=new AtomicLong(), issued=new AtomicLong(), fallbacks=new AtomicLong();
     private static final AtomicLong IDS=new AtomicLong();
     final NativeBatchMatcher matcher;
     final NativeDecisionSession state;
     final ClickSession owner;
-    final Object keywordsSource, widgetsSource;
+    final M4Rules.Snapshot rules;
     final boolean byKeyword;
     final long generation;
     final int window;
     private final String excluded;
     private long token;
+    private final Map<Integer,RuleEvaluator.KeywordMatcher> keywordRechecks=new HashMap<>();
     private static long now(){return SystemClock.uptimeMillis();}
-    RustActiveScan(ClickSession owner,LiveTarget guard,Object keywordsSource,Object widgetsSource,
-                   List<String> keywords,Collection<PackageWidgetDescription> widgets,
-                   boolean byKeyword,String excluded) {
-        this.owner=owner;this.keywordsSource=keywordsSource;this.widgetsSource=widgetsSource;
-        this.byKeyword=byKeyword;this.generation=guard.generation;this.window=guard.window;this.excluded=excluded;
-        matcher=new NativeBatchMatcher(keywords,widgets,excluded,RustNativeBridge.load());
+    RustActiveScan(ClickSession owner,LiveTarget guard,M4Rules.Snapshot rules,
+                   String excluded,NativeBatchMatcher reuse) {
+        this.owner=owner;this.rules=rules;
+        this.byKeyword=rules.byKeyword;this.generation=guard.generation;this.window=guard.window;this.excluded=excluded;
+        matcher=reuse!=null?reuse:new NativeBatchMatcher(rules.keywords,rules.widgets,excluded,RustNativeBridge.load());
         try {
             if(!matcher.nativeAvailable())throw new IllegalStateException(matcher.initStatus());
             state=new NativeDecisionSession(matcher,IDS.incrementAndGet(),guard.generation,
                     guard.pkg,guard.window,now(),guard.deadline);
         } catch(RuntimeException|LinkageError e){matcher.close();throw e;}
     }
-    boolean matches(ClickSession owner,LiveTarget guard,Object ks,Object ws,boolean byKeyword) {
-        return this.owner==owner && this.generation==guard.generation && this.window==guard.window
-                && this.keywordsSource==ks && this.widgetsSource==ws && this.byKeyword==byKeyword && matcher.nativeAvailable();
+    boolean sameRules(ClickSession owner,M4Rules.Snapshot rules) {
+        return this.owner==owner&&this.rules==rules&&matcher.nativeAvailable();
+    }
+    boolean matches(ClickSession owner,LiveTarget guard,M4Rules.Snapshot rules) {
+        return sameRules(owner,rules)&&this.generation==guard.generation&&this.window==guard.window;
     }
     static String text(CharSequence s){return s==null?null:s.toString();}
     static List<String> children(AccessibilityNodeInfo node,int count) {
@@ -60,15 +65,40 @@ final class RustActiveScan implements AutoCloseable {
         }
         return labels;
     }
-    private NativeDecisionSession.Snapshot snapshot(AccessibilityNodeInfo n,LiveTarget guard) {
+    private static final class Retained {
+        final AccessibilityNodeInfo node;
+        String key;
+        long batch;
+        Retained(AccessibilityNodeInfo node){this.node=node;}
+    }
+
+    /** Each getChild is owned by queue immediately and reused for composite labels.
+     * No borrowed node survives the scan even if extraction or JNI throws. */
+    private NativeDecisionSession.Snapshot snapshot(Retained item,LiveTarget guard,
+                                                     ArrayDeque<AccessibilityNodeInfo> queue,int[] reads) {
+        AccessibilityNodeInfo n=item.node;
         Rect r=new Rect();n.getBoundsInScreen(r);
+        String cls=text(n.getClassName()),id=n.getViewIdResourceName();
+        item.key=ActionExecutor.clickKey(cls,id,r);
         boolean eligible=guard.sameWindow(n)&&n.isVisibleToUser()&&n.isEnabled()&&guard.onScreen(r)
-                &&ActionExecutor.canClick(ActionExecutor.clickKey(n),owner);
+                &&ActionExecutor.canClick(item.key,owner);
         int count=n.getChildCount();
-        List<String> labels=eligible && byKeyword && compositeBounds(r,guard) ? children(n,count):Collections.emptyList();
-        return new NativeDecisionSession.Snapshot(++token,text(n.getClassName()),
-                new NativeBatchMatcher.Node(r.left,r.top,r.right,r.bottom,n.getViewIdResourceName(),
+        boolean collect=eligible&&byKeyword&&count>=2&&count<=5&&compositeBounds(r,guard);
+        List<String> labels=collect?new ArrayList<>(count):Collections.emptyList();
+        ScanChildren.enqueue(count,i->{reads[0]++;return n.getChild(i);},queue,MAX_QUEUED_NODES,collect?child->{
+            String label=text(child.getText());
+            if(label==null||label.isEmpty())label=text(child.getContentDescription());
+            if(label!=null&&!label.isEmpty())labels.add(label);
+        }:null);
+        return new NativeDecisionSession.Snapshot(++token,cls,
+                new NativeBatchMatcher.Node(r.left,r.top,r.right,r.bottom,id,
                         text(n.getContentDescription()),text(n.getText()),labels),count,eligible);
+    }
+
+    private static Retained find(ArrayList<Retained> retained,long first,long token) {
+        long index=token-first;
+        if(index<0||index>=retained.size())throw new IllegalStateException("lost candidate");
+        return retained.get((int)index);
     }
     static boolean compositeBounds(Rect r,LiveTarget guard) {
         return !r.isEmpty() && (long)r.width()*10<=(long)guard.width*7
@@ -81,7 +111,7 @@ final class RustActiveScan implements AutoCloseable {
                 return SkipAdRules.findWidget(r.left,r.top,r.right,r.bottom,n.getViewIdResourceName(),
                         text(n.getContentDescription()),text(n.getText()),Collections.singleton(rule))!=null;};
         }
-        RuleEvaluator.KeywordMatcher keyword=SkipAdRules.compileKeywords(Collections.singletonList(matcher.keyword(d.index)));
+        RuleEvaluator.KeywordMatcher keyword=keywordRechecks.computeIfAbsent(d.index,i->SkipAdRules.compileKeywords(Collections.singletonList(matcher.keyword(i))));
         return n->{
             if(d.kind==1)return keyword.findKeyword(text(n.getText()),text(n.getContentDescription()),excluded)!=null;
             Rect r=new Rect();n.getBoundsInScreen(r);
@@ -92,61 +122,62 @@ final class RustActiveScan implements AutoCloseable {
     /** Root ownership is always consumed. A failed dispatch may have side effects. */
     ScanResult scan(AccessibilityNodeInfo root,LiveTarget guard,ActionExecutor executor) {
         ArrayDeque<AccessibilityNodeInfo> queue=new ArrayDeque<>();
-        HashMap<Long,AccessibilityNodeInfo> retained=new HashMap<>();
-        HashMap<Long,Long> tokenBatches=new HashMap<>();
-        HashMap<Long,String> keys=new HashMap<>();
+        ArrayList<Retained> retained=new ArrayList<>();
+        final long first=token+1;
         queue.add(root);
         boolean actionStarted=false;
         long scanStart=M5Metrics.start(),jniNanos=0;
         int localBatches=0,visited=0;
+        int[] childReads={0};
         String scanStatus="complete";
         try {
             while(guard.current()) {
-                ArrayList<NativeDecisionSession.Snapshot> pending=new ArrayList<>(BATCH);
-                while(!queue.isEmpty() && pending.size()<BATCH) {
+                int limit=batchLimit(visited);
+                ArrayList<NativeDecisionSession.Snapshot> pending=new ArrayList<>(limit);
+                while(!queue.isEmpty() && pending.size()<limit) {
                     if(retained.size()>=MAX_LIVE_NODES)throw new IllegalStateException("snapshot budget");
-                    AccessibilityNodeInfo n=queue.remove();
-                    // Transfer ownership before reading node properties, including exceptional paths.
-                    long expected=token+1;retained.put(expected,n);
-                    NativeDecisionSession.Snapshot snap=snapshot(n,guard);
+                    Retained item=new Retained(queue.remove());
+                    // Own the node before reading it; sequential token maps to one retained row.
+                    retained.add(item);
+                    NativeDecisionSession.Snapshot snap=snapshot(item,guard,queue,childReads);
                     pending.add(snap);visited++;
-                    keys.put(snap.token,ActionExecutor.clickKey(n));
-                    int children=snap.childCount;
-                    for(int i=0;i<children;i++){
-                        if(queue.size()>=MAX_QUEUED_NODES)throw new IllegalStateException("queue budget");
-                        AccessibilityNodeInfo child=n.getChild(i);
-                        if(child!=null)queue.add(child);
-                    }
                 }
                 boolean last=queue.isEmpty();
                 do {
                     if(!guard.current())return ScanResult.COMPLETE;
                     long sendingBatch=state.nextBatch();
-                    for(NativeDecisionSession.Snapshot n:pending)tokenBatches.put(n.token,sendingBatch);
+                    for(NativeDecisionSession.Snapshot n:pending)find(retained,first,n.token).batch=sendingBatch;
                     long jniAt=M5Metrics.start();
                     NativeDecisionSession.Decision d=state.evaluate(now(),pending,last,guard.width,guard.height);
                     jniNanos+=M5Metrics.elapsed(jniAt);localBatches++;
                     nativeBatches.incrementAndGet();
                     if(!d.hasCandidate())break;
                     candidates.incrementAndGet();
-                    AccessibilityNodeInfo n=retained.get(d.token);
-                    if(n==null||!Long.valueOf(d.batch).equals(tokenBatches.get(d.token)))throw new IllegalStateException("lost candidate");
+                    Retained item=find(retained,first,d.token);
+                    if(d.batch!=item.batch)throw new IllegalStateException("lost candidate batch");
                     ActionExecutor.Recheck rule=recheck(d,guard);
-                    if(!guard.validate(n,rule)||!ActionExecutor.clickKey(n).equals(keys.get(d.token))||!ActionExecutor.canClick(ActionExecutor.clickKey(n),owner)) {
+                    // The executor validates the live node and expected key before confirming.
+                    // It then revalidates before dispatch. Avoid the former third refresh/foreground
+                    // check and repeated rule evaluation performed outside the executor.
+                    boolean[] confirmed={false};
+                    actionStarted=true; // conservative: exceptions may follow an accepted action
+                    ClickResult result=executor.clickGuarded(item.node,d.mode==1,"Rust M4",owner,rule,guard,"rust",item.key,
+                            ()->{state.confirm(now(),d);confirmed[0]=true;});
+                    if(!confirmed[0]) {
                         state.reject(now(),d);
+                        // We know the executor returned without confirmation or dispatch.
+                        actionStarted=false;
                     } else {
-                        state.confirm(now(),d);
-                        actionStarted=true;
-                        ClickResult result=executor.clickGuarded(n,d.mode==1,"Rust M4",owner,rule,guard,"rust");
-                        if(result!=ClickResult.NONE){
+                        if(result!=ClickResult.NONE) {
                             issued.incrementAndGet();
                             Log.i("RustActiveScan","issued native candidate kind="+d.kind+" mode="+d.mode);
-                            // Attempt ledger already recorded by Java even if JNI report fails.
-                            if(d.kind==0 && result==ClickResult.FINAL)owner.widgetRulesDone=true;
+                            if(d.kind==0&&result==ClickResult.FINAL)owner.widgetRulesDone=true;
                         }
                         int nativeResult=state.report(now(),d,result!=ClickResult.NONE);
                         if(d.kind==0&&nativeResult==2)owner.widgetRulesDone=true;
                         if(result!=ClickResult.NONE)return ScanResult.COMPLETE;
+                        // An explicit NONE is guaranteed not to have dispatched.
+                        actionStarted=false;
                     }
                     if(d.kind!=0){state.abandon(now());return ScanResult.COMPLETE;}
                     pending=new ArrayList<>(pending.subList(d.consumed,pending.size()));
@@ -160,9 +191,9 @@ final class RustActiveScan implements AutoCloseable {
             Log.w("RustActiveScan","Native scan aborted; Java fallback on next fresh traversal");
             return actionStarted?ScanResult.FAILED_AFTER_ACTION:ScanResult.FAILED_BEFORE_ACTION;
         } finally {
-            M5Metrics.scan("rust",scanStart,visited,localBatches,jniNanos,scanStatus);
-            for(AccessibilityNodeInfo n:retained.values())AccessibilityNodes.recycle(n);
+            for(Retained item:retained)AccessibilityNodes.recycle(item.node);
             while(!queue.isEmpty())AccessibilityNodes.recycle(queue.remove());
+            M5Metrics.scan("rust",scanStart,visited,localBatches,jniNanos,scanStatus,childReads[0]);
         }
     }
     @Override public void close(){matcher.close();}

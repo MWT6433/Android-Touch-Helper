@@ -9,9 +9,12 @@ final class M5Metrics {
     static long start(){return BuildConfig.M5_BENCHMARK_ENABLED?SystemClock.elapsedRealtimeNanos():0;}
     static long elapsed(long start){return start==0?0:SystemClock.elapsedRealtimeNanos()-start;}
     static void scan(String route,long start,int nodes,int batches,long jniNanos,String status) {
+        scan(route,start,nodes,batches,jniNanos,status,-1);
+    }
+    static void scan(String route,long start,int nodes,int batches,long jniNanos,String status,int childReads) {
         if(BuildConfig.M5_BENCHMARK_ENABLED)
             Log.i("M5Perf","scan route="+route+" at="+SystemClock.elapsedRealtime()+" start="+(start/1000000)
-                    +" us="+(elapsed(start)/1000)+" nodes="+nodes+" batches="+batches+" jni_us="+(jniNanos/1000)+" status="+status);
+                    +" us="+(elapsed(start)/1000)+" nodes="+nodes+" batches="+batches+" jni_us="+(jniNanos/1000)+" status="+status+" child_reads="+childReads);
     }
     static void prepare(long start,boolean success,String reason) {
         if(BuildConfig.M5_BENCHMARK_ENABLED)
