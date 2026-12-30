@@ -321,7 +321,7 @@ public class TouchHelperServiceImplTest {
             try { release.await(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
         });
 
-        int maxPending = (Integer) get(impl, "MAX_PENDING_TRAVERSALS");
+        int maxPending = ScanScheduler.MAX_PENDING_TRAVERSALS;
         AtomicInteger oldClicks = new AtomicInteger(), newClicks = new AtomicInteger();
         for (int i = 0; i < maxPending; i++) {
             impl.onAccessibilityEvent(contentChanged(AD_PKG, keywordTree(new AtomicInteger(), oldClicks)));
@@ -338,9 +338,9 @@ public class TouchHelperServiceImplTest {
         assertEquals(0, oldClicks.get());
         assertEquals(1, newClicks.get());
         // ... and one full-window rescan was posted to make up for the evicted sub-trees
-        assertTrue((Boolean) get(impl, "rescanScheduled"));
+        assertTrue((Boolean) get(get(impl, "scanScheduler"), "rescanScheduled"));
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
-        assertFalse((Boolean) get(impl, "rescanScheduled"));
+        assertFalse((Boolean) get(get(impl, "scanScheduler"), "rescanScheduled"));
     }
 
     @Test
@@ -357,7 +357,7 @@ public class TouchHelperServiceImplTest {
                 AccessibilityNodeInfo.class, Set.class, boolean.class, boolean.class);
         m.setAccessible(true);
         m.invoke(impl, keywordTree(new AtomicInteger(), stickyClicks), null, true, true);
-        int maxPending = (Integer) get(impl, "MAX_PENDING_TRAVERSALS");
+        int maxPending = ScanScheduler.MAX_PENDING_TRAVERSALS;
         for (int i = 0; i < maxPending * 2; i++) {
             impl.onAccessibilityEvent(contentChanged(AD_PKG, keywordTree(new AtomicInteger(), new AtomicInteger())));
         }
@@ -389,7 +389,7 @@ public class TouchHelperServiceImplTest {
         impl.onAccessibilityEvent(contentChanged(AD_PKG, latest));
 
         assertEquals("identical sub-trees must be queued once", 1, pendingTraversals());
-        assertFalse("dedup is lossless and must not trigger a rescan", (Boolean) get(impl, "rescanNeeded"));
+        assertFalse("dedup is lossless and must not trigger a rescan", (Boolean) get(get(impl, "scanScheduler"), "rescanNeeded"));
 
         release.countDown();
         awaitExecutor();

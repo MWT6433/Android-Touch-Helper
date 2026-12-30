@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "app/src/main/java/com/zfdang/touchhelper"
-SOURCES = (SOURCE / "SkipAdRules.java", SOURCE / "PackageWidgetDescription.java")
+SOURCES = (SOURCE / "SkipAdRules.java", SOURCE / "PackageWidgetDescription.java", SOURCE / "RuleEvaluator.java", SOURCE / "JavaRuleEvaluator.java")
 HARNESS = ROOT / "scripts/benchmarks/MatcherBaseline.java"
 
 

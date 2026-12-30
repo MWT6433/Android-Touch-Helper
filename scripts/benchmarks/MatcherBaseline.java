@@ -37,11 +37,12 @@ public final class MatcherBaseline {
         var keys = new ArrayList<String>(count);
         for (int i = 0; i < count - 1; i++) keys.add("zz_decoy_" + i);
         keys.add(SKIP); // same hit distribution, real keyword last
+        var matcher = new JavaRuleEvaluator().compileKeywords(keys);
         var labels = fixture();
         return () -> {
             int hits = 0;
             for (Label label : labels) {
-                String hit = SkipAdRules.findKeyword(label.text(), label.description(), keys, EXCLUDED);
+                String hit = matcher.findKeyword(label.text(), label.description(), EXCLUDED);
                 if (hit != null) {
                     if (!SKIP.equals(hit)) throw new AssertionError("Unexpected keyword");
                     hits++;
