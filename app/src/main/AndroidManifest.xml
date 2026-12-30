@@ -27,7 +27,7 @@
         android:name="com.zfdang.TouchHelperApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_touch_helper_icon"
-        android:label="@string/app_name"
+        android:label="${touchHelperLabel}"
         android:roundIcon="@drawable/ic_touch_helper_icon"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
@@ -44,7 +44,7 @@
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:enabled="true"
             android:exported="true"
-            android:label="@string/touch_helper_service_label">
+            android:label="${touchHelperServiceLabel}">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>

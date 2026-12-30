@@ -24,6 +24,8 @@ enum GuardMode {
     boolean allows(String pkg,String self,Set<String> targets,Set<String> whitelist,Set<String> ime) {
         if(pkg==null||pkg.isEmpty()||pkg.equals(self)||pkg.equals("android")
                 ||pkg.equals("com.android.settings")||pkg.equals("com.android.systemui"))return false;
+        // Co-installed fork and upstream must not target one another's settings UI.
+        if(productionPolicy&&(pkg.equals("com.zfdang.touchhelper")||pkg.equals("com.mwt6433.touchhelper")))return false;
         if(fixtureOnly&&!FIXTURE_PACKAGE.equals(pkg))return false;
         return targets.contains(pkg)&&!whitelist.contains(pkg)&&!ime.contains(pkg);
     }

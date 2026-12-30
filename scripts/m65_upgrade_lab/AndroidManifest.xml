@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Strip merged AndroidX components as well as the original app components. -->
+    <uses-permission tools:node="removeAll" />
+    <permission tools:node="removeAll" />
+    <application android:name="com.zfdang.TouchHelperApp" android:label="TouchHelper M65 isolated configuration lab" android:allowBackup="false">
+        <activity tools:node="removeAll" />
+        <activity-alias tools:node="removeAll" />
+        <service tools:node="removeAll" />
+        <receiver tools:node="removeAll" />
+        <provider tools:node="removeAll" />
+    </application>
+    <instrumentation android:name="com.zfdang.touchhelper.UpgradeProbe" android:targetPackage="com.zfdang.touchhelper.m65lab" android:functionalTest="true" />
+</manifest>

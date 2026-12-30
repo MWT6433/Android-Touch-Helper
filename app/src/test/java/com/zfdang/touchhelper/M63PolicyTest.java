@@ -25,6 +25,13 @@ public class M63PolicyTest {
         for(String pkg:Arrays.asList("com.android.settings","com.android.systemui","self","unknown"))
             assertFalse(GuardMode.PRODUCTION.allows(pkg,"self",targets,Collections.emptySet(),Collections.emptySet()));
     }
+    @Test public void m65CoInstalledForkAndUpstreamCannotTargetEachOther() {
+        String upstream="com.zfdang.touchhelper",fork="com.mwt6433.touchhelper";
+        Set<String> targets=new HashSet<>(Arrays.asList(upstream,fork,"other.app"));
+        assertFalse(GuardMode.PRODUCTION.allows(upstream,fork,targets,Collections.emptySet(),Collections.emptySet()));
+        assertFalse(GuardMode.PRODUCTION.allows(fork,upstream,targets,Collections.emptySet(),Collections.emptySet()));
+        assertTrue(GuardMode.PRODUCTION.allows("other.app",fork,targets,Collections.emptySet(),Collections.emptySet()));
+    }
     @Test public void coordinateOnlyBlankActivityFailsClosedWithoutMutatingV1() {
         PackageWidgetDescription strong=new PackageWidgetDescription();
         strong.idName="app.example:id/skip";strong.position=new Rect(10,10,30,30);

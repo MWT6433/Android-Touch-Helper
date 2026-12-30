@@ -36,6 +36,12 @@ def m63Lab = providers.gradleProperty("m63Lab").orElse("false").get()
 if (!(m63ProductionGuard in ["true","false"]) || !(m63Lab in ["true","false"])) throw new GradleException("invalid M6.3 flag")
 if (m63Lab == "true" && m63ProductionGuard != "true") throw new GradleException("M6.3 lab requires production guard")
 if (m63ProductionGuard == "true" && (rustActiveEnabled == "true" || rustShadowEnabled == "true" || rustNativeDir != null || m5Backend != "off" || m62ContentCoalescing == "true")) throw new GradleException("M6.3 must be standalone guarded Java")
+// Explicit unsigned release candidates; identity stays unchanged for ordinary builds.
+// Production signing is deliberately disabled here until the maintainer chooses a key.
+def m65CandidateIdentity = providers.gradleProperty("m65CandidateIdentity").orElse("off").get()
+if (!(m65CandidateIdentity in ["off","original","fork"])) throw new GradleException("invalid M6.5 candidate identity")
+if (m65CandidateIdentity != "off" && (m63ProductionGuard != "true" || m63Lab == "true"))
+    throw new GradleException("M6.5 requires non-lab production Java guard")
 def rustIsolatedTest = providers.gradleProperty("rustIsolatedTest").orElse("false").get()
 if (!(rustIsolatedTest in ["true", "false"])) {
     throw new GradleException("rustIsolatedTest must be true or false")
@@ -64,11 +70,16 @@ android {
 
     defaultConfig {
         applicationId "com.zfdang.touchhelper"
+        if (m65CandidateIdentity == "fork") applicationId "com.mwt6433.touchhelper"
+        manifestPlaceholders = [
+            touchHelperLabel: m65CandidateIdentity == "fork" ? "\u5f00\u5c4f\u8df3\u8fc7 (MWT)" : "@string/app_name",
+            touchHelperServiceLabel: m65CandidateIdentity == "fork" ? "\u5f00\u5c4f\u8df3\u8fc7 (MWT) - \u65e0\u969c\u788d\u670d\u52a1" : "@string/touch_helper_service_label"
+        ]
         if (rustIsolatedTest == "true") applicationId "com.zfdang.touchhelper.m3lab"
         if (rustActiveEnabled == "true" || m5Backend == "java" || m63Lab == "true") applicationId "com.zfdang.touchhelper.m0"
         minSdkVersion 26
         targetSdkVersion 36
-        versionCode 278
+        versionCode (m65CandidateIdentity == "off" ? 278 : 279)
         versionName appVersion
         buildConfigField "boolean", "RUST_SHADOW_ENABLED", rustShadowEnabled
         buildConfigField "boolean", "RUST_ACTIVE_ENABLED", rustActiveEnabled
@@ -95,7 +106,7 @@ android {
             def storePass = project.findProperty("KEYSTORE_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
             def keyAliasName = project.findProperty("KEY_ALIAS") ?: System.getenv("KEY_ALIAS")
             def keyPass = project.findProperty("KEY_PASSWORD") ?: System.getenv("KEY_PASSWORD")
-            if (keystoreFile.exists() && storePass && keyAliasName && keyPass) {
+            if (m65CandidateIdentity == "off" && keystoreFile.exists() && storePass && keyAliasName && keyPass) {
                 storeFile keystoreFile
                 storePassword storePass
                 keyAlias keyAliasName
