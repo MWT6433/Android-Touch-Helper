@@ -1,0 +1,4317 @@
+{
+  "scope": "isolated synthetic equal release-build G; no real app/battery claim",
+  "device": {
+    "model": "SM-S9180",
+    "android": "16",
+    "sdk": "36"
+  },
+  "orders": [
+    "G",
+    "G"
+  ],
+  "corrected": false,
+  "m51": false,
+  "backend_names": {
+    "G": "J-m63-guard-lab.apk"
+  },
+  "apks": {
+    "J-m63-guard-lab.apk": {
+      "sha256": "b192a3a18fe617333c1d26b5e5b459d57457feccb3cfbc76a1909da1dffd64b0",
+      "bytes": 2070294
+    },
+    "fixture-m63.apk": {
+      "sha256": "18ca188a9aae1b5c04b5d2bdfa51ba604fae632a6d11acce7647388e36948941",
+      "bytes": 16963
+    }
+  },
+  "runs": [
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8007,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852728215,
+      "shown_ms": 1852728403,
+      "final_ms": 1852738019
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8005,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852739288,
+      "shown_ms": 1852739369,
+      "final_ms": 1852748984
+    },
+    {
+      "backend": "OFF",
+      "round": 0,
+      "index": 2,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 51,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852749982,
+      "shown_ms": 1852750098,
+      "final_ms": 1852751752
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 193,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852760917,
+      "shown_ms": 1852760964,
+      "final_ms": 1852762761,
+      "target_added_ms": 1852760964,
+      "target_latency_ms": 193,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852761160,
+            "us": 76514,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852761161,
+            "start_ms": 1852761070,
+            "us": 90598,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852761234,
+            "start_ms": 1852761229,
+            "us": 4770,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852761314,
+            "start_ms": 1852761312,
+            "us": 1617,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852761387,
+            "start_ms": 1852761385,
+            "us": 2017,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852761210
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852761211
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852761310
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852761311
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 1,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 212,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852763817,
+      "shown_ms": 1852763876,
+      "final_ms": 1852765693,
+      "target_added_ms": 1852763876,
+      "target_latency_ms": 212,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852764093,
+            "us": 37144,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852764093,
+            "start_ms": 1852763998,
+            "us": 94741,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 78
+          },
+          {
+            "route": "java",
+            "at_ms": 1852764148,
+            "start_ms": 1852764146,
+            "us": 1916,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852764245,
+            "start_ms": 1852764243,
+            "us": 2583,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852764289,
+            "start_ms": 1852764272,
+            "us": 16774,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852764142
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852764143
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852764239
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852764241
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 2,
+      "scenario": "sticky",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8005,
+      "intended": 2,
+      "wrong": 0,
+      "created_ms": 1852766833,
+      "shown_ms": 1852766887,
+      "final_ms": 1852776502,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852767070,
+            "us": 11175,
+            "gesture": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852767652,
+            "us": 9364,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852767070,
+            "start_ms": 1852767057,
+            "us": 13778,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852767300,
+            "start_ms": 1852767297,
+            "us": 3320,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852767652,
+            "start_ms": 1852767643,
+            "us": 9638,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852768358,
+            "start_ms": 1852768357,
+            "us": 832,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852769063,
+            "start_ms": 1852769061,
+            "us": 1995,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852769757,
+            "start_ms": 1852769756,
+            "us": 1199,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852770460,
+            "start_ms": 1852770459,
+            "us": 1382,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852767641
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852767641
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852768349
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852768350
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852769054
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852769055
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852769752
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852769752
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852770454
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852770454
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 3,
+      "scenario": "decoy",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8004,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852777677,
+      "shown_ms": 1852777736,
+      "final_ms": 1852787347,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852777895,
+            "start_ms": 1852777852,
+            "us": 42609,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852778156,
+            "start_ms": 1852778153,
+            "us": 3297,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 4,
+      "scenario": "disabled",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8005,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852788495,
+      "shown_ms": 1852788558,
+      "final_ms": 1852798168,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852788709,
+            "start_ms": 1852788703,
+            "us": 6408,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852788974,
+            "start_ms": 1852788943,
+            "us": 31010,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 5,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 194,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852799432,
+      "shown_ms": 1852799528,
+      "final_ms": 1852801329,
+      "target_added_ms": 1852799528,
+      "target_latency_ms": 194,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852799724,
+            "us": 16493,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852799724,
+            "start_ms": 1852799703,
+            "us": 21477,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 8
+          },
+          {
+            "route": "java",
+            "at_ms": 1852799783,
+            "start_ms": 1852799780,
+            "us": 2396,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852799882,
+            "start_ms": 1852799877,
+            "us": 4787,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852799893,
+            "start_ms": 1852799891,
+            "us": 1749,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852799778
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852799779
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852799887
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852799888
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 6,
+      "scenario": "burst_noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852802588,
+      "shown_ms": 1852802692,
+      "final_ms": 1852808805,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852802791,
+            "start_ms": 1852802790,
+            "us": 1646,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852802826,
+            "start_ms": 1852802825,
+            "us": 1179,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852802884,
+            "start_ms": 1852802883,
+            "us": 1038,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852802962,
+            "start_ms": 1852802956,
+            "us": 5849,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803004,
+            "start_ms": 1852803002,
+            "us": 1697,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803042,
+            "start_ms": 1852803040,
+            "us": 1625,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803047,
+            "start_ms": 1852803046,
+            "us": 1138,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803104,
+            "start_ms": 1852803103,
+            "us": 1160,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803271,
+            "start_ms": 1852803270,
+            "us": 1069,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803274,
+            "start_ms": 1852803273,
+            "us": 1056,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803328,
+            "start_ms": 1852803325,
+            "us": 2639,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803378,
+            "start_ms": 1852803377,
+            "us": 1077,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803438,
+            "start_ms": 1852803436,
+            "us": 2215,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803493,
+            "start_ms": 1852803490,
+            "us": 2154,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803551,
+            "start_ms": 1852803548,
+            "us": 2896,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803604,
+            "start_ms": 1852803601,
+            "us": 2781,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803658,
+            "start_ms": 1852803656,
+            "us": 1905,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803713,
+            "start_ms": 1852803710,
+            "us": 3034,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803770,
+            "start_ms": 1852803767,
+            "us": 3065,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803825,
+            "start_ms": 1852803823,
+            "us": 2657,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803881,
+            "start_ms": 1852803878,
+            "us": 3083,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803932,
+            "start_ms": 1852803930,
+            "us": 2466,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852803985,
+            "start_ms": 1852803983,
+            "us": 1289,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804043,
+            "start_ms": 1852804040,
+            "us": 3017,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804105,
+            "start_ms": 1852804101,
+            "us": 3956,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804166,
+            "start_ms": 1852804159,
+            "us": 6880,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804220,
+            "start_ms": 1852804215,
+            "us": 5866,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804281,
+            "start_ms": 1852804271,
+            "us": 9190,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804335,
+            "start_ms": 1852804329,
+            "us": 6861,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804394,
+            "start_ms": 1852804389,
+            "us": 5371,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804452,
+            "start_ms": 1852804444,
+            "us": 7172,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804505,
+            "start_ms": 1852804499,
+            "us": 5954,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804564,
+            "start_ms": 1852804556,
+            "us": 7396,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804610,
+            "start_ms": 1852804607,
+            "us": 3761,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804670,
+            "start_ms": 1852804665,
+            "us": 5066,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852804724,
+            "start_ms": 1852804721,
+            "us": 3553,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852802822
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852802823
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852802879
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852802881
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852802949
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852802951
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852802998
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852802999
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803045
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803045
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803100
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803101
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803266
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803267
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803268
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803268
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803268
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803269
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803321
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803323
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803375
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803376
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803431
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803433
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803487
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803488
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803541
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803543
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803596
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803597
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803652
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803653
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803705
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803707
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803761
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803762
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803817
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803818
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803872
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803874
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803926
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803928
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852803981
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852803982
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804035
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804037
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804091
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804094
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804146
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804151
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804204
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804209
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804259
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804264
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804317
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804321
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804375
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804380
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804430
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804436
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804486
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804491
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804543
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804549
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804599
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804602
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804655
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804659
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852804709
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852804714
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 7,
+      "scenario": "burst",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 1613,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852810197,
+      "shown_ms": 1852810250,
+      "final_ms": 1852813467,
+      "target_added_ms": 1852811819,
+      "target_latency_ms": 44,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852811866,
+            "us": 27695,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852810358,
+            "start_ms": 1852810351,
+            "us": 6936,
+            "nodes": 6,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 5
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810381,
+            "start_ms": 1852810380,
+            "us": 872,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810445,
+            "start_ms": 1852810444,
+            "us": 1479,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810496,
+            "start_ms": 1852810494,
+            "us": 2192,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810552,
+            "start_ms": 1852810549,
+            "us": 3383,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810569,
+            "start_ms": 1852810567,
+            "us": 2414,
+            "nodes": 6,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 5
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810602,
+            "start_ms": 1852810601,
+            "us": 841,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810693,
+            "start_ms": 1852810692,
+            "us": 1546,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810722,
+            "start_ms": 1852810722,
+            "us": 960,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810771,
+            "start_ms": 1852810770,
+            "us": 827,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810878,
+            "start_ms": 1852810877,
+            "us": 901,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810882,
+            "start_ms": 1852810881,
+            "us": 900,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810935,
+            "start_ms": 1852810934,
+            "us": 1135,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852810988,
+            "start_ms": 1852810987,
+            "us": 1206,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811045,
+            "start_ms": 1852811043,
+            "us": 1926,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811100,
+            "start_ms": 1852811098,
+            "us": 1451,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811157,
+            "start_ms": 1852811155,
+            "us": 2487,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811213,
+            "start_ms": 1852811210,
+            "us": 2411,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811267,
+            "start_ms": 1852811264,
+            "us": 2252,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811324,
+            "start_ms": 1852811322,
+            "us": 2610,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811379,
+            "start_ms": 1852811377,
+            "us": 2385,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811434,
+            "start_ms": 1852811432,
+            "us": 2383,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811485,
+            "start_ms": 1852811484,
+            "us": 1132,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811545,
+            "start_ms": 1852811543,
+            "us": 2627,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811611,
+            "start_ms": 1852811605,
+            "us": 5765,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811666,
+            "start_ms": 1852811661,
+            "us": 4144,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811721,
+            "start_ms": 1852811717,
+            "us": 4010,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811778,
+            "start_ms": 1852811773,
+            "us": 4771,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811867,
+            "start_ms": 1852811836,
+            "us": 30968,
+            "nodes": 2,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811892,
+            "start_ms": 1852811884,
+            "us": 8486,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811899,
+            "start_ms": 1852811896,
+            "us": 3830,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852811990,
+            "start_ms": 1852811985,
+            "us": 5223,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852810377
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810379
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810433
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810436
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810489
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810490
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810545
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810546
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810598
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810600
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810654
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810669
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810717
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810719
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810765
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810767
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810875
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810876
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810876
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810877
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810931
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810932
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852810984
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852810985
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811040
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811041
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811095
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811096
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811150
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811151
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811205
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811207
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811259
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811261
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811316
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811318
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811371
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811373
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811426
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811428
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811481
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811482
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811536
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811538
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811593
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811598
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811649
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811653
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811705
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811709
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811759
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811765
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811815
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811825
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811875
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811879
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811880
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811883
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852811976
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852811979
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 8,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 49,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852814993,
+      "shown_ms": 1852815043,
+      "final_ms": 1852816696,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852815135,
+            "start_ms": 1852815132,
+            "us": 2409,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852815212,
+            "start_ms": 1852815208,
+            "us": 3630,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852815382,
+            "start_ms": 1852815376,
+            "us": 5910,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852815193
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852815200
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 1,
+      "index": 9,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852818038,
+      "shown_ms": 1852818082,
+      "final_ms": 1852824194,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852818178,
+            "start_ms": 1852818175,
+            "us": 2154,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852818500,
+            "start_ms": 1852818496,
+            "us": 3910,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 0,
+      "scenario": "normal",
+      "cold_service": true,
+      "cause": "skip",
+      "elapsed_ms": 124,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852833399,
+      "shown_ms": 1852833466,
+      "final_ms": 1852835193,
+      "target_added_ms": 1852833466,
+      "target_latency_ms": 124,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852833591,
+            "us": 9957,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852833592,
+            "start_ms": 1852833578,
+            "us": 13775,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852833699,
+            "start_ms": 1852833688,
+            "us": 11653,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852833755,
+            "start_ms": 1852833754,
+            "us": 1553,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852833841,
+            "start_ms": 1852833838,
+            "us": 3594,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852833641
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852833644
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852833750
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852833751
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 1,
+      "scenario": "disabled",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8005,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852836473,
+      "shown_ms": 1852836526,
+      "final_ms": 1852846139,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852836619,
+            "start_ms": 1852836613,
+            "us": 5484,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852837141,
+            "start_ms": 1852837122,
+            "us": 19227,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 2,
+      "scenario": "decoy",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8007,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852847388,
+      "shown_ms": 1852847440,
+      "final_ms": 1852857057,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852847539,
+            "start_ms": 1852847537,
+            "us": 2339,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852847764,
+            "start_ms": 1852847763,
+            "us": 1771,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 3,
+      "scenario": "sticky",
+      "cold_service": false,
+      "cause": "timeout",
+      "elapsed_ms": 8004,
+      "intended": 2,
+      "wrong": 0,
+      "created_ms": 1852858253,
+      "shown_ms": 1852858322,
+      "final_ms": 1852867935,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852858502,
+            "us": 18084,
+            "gesture": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852859096,
+            "us": 10241,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852858503,
+            "start_ms": 1852858473,
+            "us": 29383,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852858726,
+            "start_ms": 1852858723,
+            "us": 3246,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852859097,
+            "start_ms": 1852859086,
+            "us": 10928,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852859797,
+            "start_ms": 1852859795,
+            "us": 2395,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852860509,
+            "start_ms": 1852860504,
+            "us": 4234,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852861200,
+            "start_ms": 1852861197,
+            "us": 3146,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          },
+          {
+            "route": "java",
+            "at_ms": 1852861918,
+            "start_ms": 1852861916,
+            "us": 1990,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 0
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852859082
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852859083
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852859787
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852859787
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852860492
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852860494
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852861192
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852861192
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852861900
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852861901
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 4,
+      "scenario": "burst",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 1664,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852869095,
+      "shown_ms": 1852869160,
+      "final_ms": 1852872427,
+      "target_added_ms": 1852870731,
+      "target_latency_ms": 93,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852870827,
+            "us": 21024,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852869272,
+            "start_ms": 1852869267,
+            "us": 4641,
+            "nodes": 6,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 5
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869327,
+            "start_ms": 1852869323,
+            "us": 3607,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869351,
+            "start_ms": 1852869348,
+            "us": 2562,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869400,
+            "start_ms": 1852869400,
+            "us": 958,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869457,
+            "start_ms": 1852869456,
+            "us": 840,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869530,
+            "start_ms": 1852869529,
+            "us": 1088,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869590,
+            "start_ms": 1852869588,
+            "us": 2428,
+            "nodes": 6,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 5
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869594,
+            "start_ms": 1852869593,
+            "us": 1310,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869623,
+            "start_ms": 1852869622,
+            "us": 876,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869677,
+            "start_ms": 1852869676,
+            "us": 1051,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869876,
+            "start_ms": 1852869875,
+            "us": 925,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869878,
+            "start_ms": 1852869877,
+            "us": 864,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869899,
+            "start_ms": 1852869898,
+            "us": 1077,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852869954,
+            "start_ms": 1852869953,
+            "us": 925,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870012,
+            "start_ms": 1852870009,
+            "us": 2639,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870068,
+            "start_ms": 1852870066,
+            "us": 2684,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870126,
+            "start_ms": 1852870123,
+            "us": 2442,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870179,
+            "start_ms": 1852870176,
+            "us": 2479,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870235,
+            "start_ms": 1852870233,
+            "us": 2396,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870290,
+            "start_ms": 1852870287,
+            "us": 2641,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870342,
+            "start_ms": 1852870340,
+            "us": 1476,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870398,
+            "start_ms": 1852870396,
+            "us": 1526,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870458,
+            "start_ms": 1852870455,
+            "us": 2846,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870508,
+            "start_ms": 1852870507,
+            "us": 1779,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870567,
+            "start_ms": 1852870565,
+            "us": 2467,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870623,
+            "start_ms": 1852870620,
+            "us": 2233,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870685,
+            "start_ms": 1852870681,
+            "us": 3956,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870757,
+            "start_ms": 1852870744,
+            "us": 13281,
+            "nodes": 3,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 2
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870827,
+            "start_ms": 1852870798,
+            "us": 29022,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870844,
+            "start_ms": 1852870832,
+            "us": 11300,
+            "nodes": 1,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870855,
+            "start_ms": 1852870851,
+            "us": 3988,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852870907,
+            "start_ms": 1852870898,
+            "us": 8157,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852869314
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869316
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869340
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869341
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869397
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869398
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869454
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869455
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869508
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869509
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869582
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869587
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869620
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869621
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869673
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869675
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869871
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869873
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869873
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869873
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869873
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869874
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869895
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869896
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852869951
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852869952
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870005
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870006
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870060
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870062
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870117
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870119
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870172
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870173
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870228
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870230
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870282
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870283
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870337
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870338
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870392
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870393
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870447
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870450
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870503
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870504
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870559
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870561
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870615
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870616
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870671
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870675
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870725
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870730
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870788
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870792
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870792
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870795
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870843
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870845
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852870890
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852870893
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 5,
+      "scenario": "crowded",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 210,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852873922,
+      "shown_ms": 1852873978,
+      "final_ms": 1852875793,
+      "target_added_ms": 1852873978,
+      "target_latency_ms": 210,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852874190,
+            "us": 80589,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852874191,
+            "start_ms": 1852874078,
+            "us": 112825,
+            "nodes": 15,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 78
+          },
+          {
+            "route": "java",
+            "at_ms": 1852874253,
+            "start_ms": 1852874248,
+            "us": 4753,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852874294,
+            "start_ms": 1852874292,
+            "us": 1808,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852874346,
+            "start_ms": 1852874344,
+            "us": 1847,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852874242
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852874245
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852874340
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852874341
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 6,
+      "scenario": "burst_noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4504,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852876992,
+      "shown_ms": 1852877048,
+      "final_ms": 1852883162,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852877148,
+            "start_ms": 1852877143,
+            "us": 4474,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877233,
+            "start_ms": 1852877197,
+            "us": 35764,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877250,
+            "start_ms": 1852877249,
+            "us": 1244,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877292,
+            "start_ms": 1852877291,
+            "us": 1056,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877342,
+            "start_ms": 1852877341,
+            "us": 1094,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877398,
+            "start_ms": 1852877397,
+            "us": 1165,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877454,
+            "start_ms": 1852877453,
+            "us": 487,
+            "nodes": 2,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877475,
+            "start_ms": 1852877473,
+            "us": 1708,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877519,
+            "start_ms": 1852877513,
+            "us": 5710,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877697,
+            "start_ms": 1852877695,
+            "us": 1276,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877700,
+            "start_ms": 1852877698,
+            "us": 1148,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877743,
+            "start_ms": 1852877742,
+            "us": 1094,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877786,
+            "start_ms": 1852877784,
+            "us": 1075,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877840,
+            "start_ms": 1852877839,
+            "us": 1339,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877896,
+            "start_ms": 1852877895,
+            "us": 1373,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852877957,
+            "start_ms": 1852877954,
+            "us": 2983,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878011,
+            "start_ms": 1852878008,
+            "us": 2885,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878067,
+            "start_ms": 1852878064,
+            "us": 2375,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878118,
+            "start_ms": 1852878117,
+            "us": 1920,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878177,
+            "start_ms": 1852878174,
+            "us": 3144,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878234,
+            "start_ms": 1852878230,
+            "us": 3272,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878286,
+            "start_ms": 1852878284,
+            "us": 2204,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878339,
+            "start_ms": 1852878338,
+            "us": 1105,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878399,
+            "start_ms": 1852878397,
+            "us": 2610,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878452,
+            "start_ms": 1852878450,
+            "us": 2100,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878520,
+            "start_ms": 1852878515,
+            "us": 4929,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878573,
+            "start_ms": 1852878568,
+            "us": 5175,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878625,
+            "start_ms": 1852878620,
+            "us": 4221,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878679,
+            "start_ms": 1852878675,
+            "us": 4359,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878744,
+            "start_ms": 1852878734,
+            "us": 9887,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878797,
+            "start_ms": 1852878791,
+            "us": 6429,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878857,
+            "start_ms": 1852878848,
+            "us": 8631,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878903,
+            "start_ms": 1852878899,
+            "us": 3648,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852878971,
+            "start_ms": 1852878961,
+            "us": 9457,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852879022,
+            "start_ms": 1852879014,
+            "us": 8020,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          },
+          {
+            "route": "java",
+            "at_ms": 1852879075,
+            "start_ms": 1852879069,
+            "us": 5734,
+            "nodes": 4,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 3
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852877173
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877174
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877245
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877247
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877285
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877288
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877339
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877340
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877394
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877395
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877448
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877450
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877504
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877506
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877663
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877671
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877671
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877673
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877673
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877690
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877739
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877740
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877781
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877783
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877836
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877837
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877892
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877893
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852877947
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852877949
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878001
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878004
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878059
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878061
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878113
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878115
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878169
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878171
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878225
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878226
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878280
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878282
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878334
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878336
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878390
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878393
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878446
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878447
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878502
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878507
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878558
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878562
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878612
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878615
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878668
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878670
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878722
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878727
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878779
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878785
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878835
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878838
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878893
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878895
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852878947
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852878952
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852879003
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852879006
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852879059
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852879063
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 7,
+      "scenario": "composite",
+      "cold_service": false,
+      "cause": "skip",
+      "elapsed_ms": 120,
+      "intended": 1,
+      "wrong": 0,
+      "created_ms": 1852884605,
+      "shown_ms": 1852884739,
+      "final_ms": 1852886465,
+      "target_added_ms": 1852884739,
+      "target_latency_ms": 120,
+      "metrics": {
+        "actions": [
+          {
+            "route": "java",
+            "at_ms": 1852884861,
+            "us": 10583,
+            "gesture": 0
+          }
+        ],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852884861,
+            "start_ms": 1852884846,
+            "us": 15464,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 8
+          },
+          {
+            "route": "java",
+            "at_ms": 1852884921,
+            "start_ms": 1852884920,
+            "us": 1840,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852885019,
+            "start_ms": 1852885017,
+            "us": 1917,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852885038,
+            "start_ms": 1852885036,
+            "us": 1952,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852884912
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852884913
+          },
+          {
+            "kind": "source",
+            "at_ms": 1852885013
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852885015
+          }
+        ]
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 8,
+      "scenario": "noad",
+      "cold_service": false,
+      "cause": "no_ad",
+      "elapsed_ms": 4503,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852887817,
+      "shown_ms": 1852887888,
+      "final_ms": 1852894001,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852888016,
+            "start_ms": 1852888005,
+            "us": 11447,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852888207,
+            "start_ms": 1852888205,
+            "us": 1672,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": []
+      }
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "index": 9,
+      "scenario": "fast_transition",
+      "cold_service": false,
+      "cause": "transition",
+      "elapsed_ms": 51,
+      "intended": 0,
+      "wrong": 0,
+      "created_ms": 1852895369,
+      "shown_ms": 1852895485,
+      "final_ms": 1852897140,
+      "metrics": {
+        "actions": [],
+        "scans": [
+          {
+            "route": "java",
+            "at_ms": 1852895592,
+            "start_ms": 1852895582,
+            "us": 9932,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852895640,
+            "start_ms": 1852895638,
+            "us": 1936,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          },
+          {
+            "route": "java",
+            "at_ms": 1852895844,
+            "start_ms": 1852895840,
+            "us": 3726,
+            "nodes": 7,
+            "batches": 0,
+            "jni_us": 0,
+            "status": "complete",
+            "child_reads": 6
+          }
+        ],
+        "prepare": [],
+        "content": [
+          {
+            "kind": "source",
+            "at_ms": 1852895635
+          },
+          {
+            "kind": "direct",
+            "at_ms": 1852895636
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "backend": "G",
+      "round": 1,
+      "battery_before": {
+        "temperature": "344",
+        "level": "72",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 28,
+      "pss_before_kib": 44911,
+      "process_stable": true,
+      "cpu_ticks_after": 101,
+      "pss_after_kib": 51067,
+      "battery_after": {
+        "temperature": "344",
+        "level": "72",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 4
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "battery_before": {
+        "temperature": "344",
+        "level": "73",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "cpu_ticks_before": 26,
+      "pss_before_kib": 45701,
+      "process_stable": true,
+      "cpu_ticks_after": 102,
+      "pss_after_kib": 51733,
+      "battery_after": {
+        "temperature": "345",
+        "level": "73",
+        "USB powered": "true",
+        "AC powered": "false"
+      },
+      "positive_success": 4
+    }
+  ],
+  "restored": true,
+  "removed": true,
+  "m63": true,
+  "activation": [
+    {
+      "backend": "G",
+      "round": 1,
+      "attempt": 1,
+      "result": "enabled"
+    },
+    {
+      "backend": "G",
+      "round": 2,
+      "attempt": 1,
+      "result": "enabled"
+    }
+  ],
+  "watchdog_armed": true,
+  "summary": {
+    "G": {
+      "trials": 20,
+      "wrong": 0,
+      "missing": 0,
+      "positive_success": 8,
+      "positive_total": 8,
+      "issued_route_markers": {
+        "rust": 0,
+        "java": 12,
+        "fallback": 0
+      },
+      "successful_positive_without_route_marker": 0,
+      "first_normal_ms": {
+        "n": 2,
+        "median": 158.5,
+        "min": 124,
+        "max": 193
+      },
+      "scenarios": {
+        "normal": {
+          "total": 2,
+          "skip": 2,
+          "successful_ms": {
+            "n": 2,
+            "median": 158.5,
+            "min": 124,
+            "max": 193
+          },
+          "target_ms": {
+            "n": 2,
+            "median": 158.5,
+            "min": 124,
+            "max": 193
+          },
+          "scans": 8,
+          "content_events": {
+            "source": 4,
+            "direct": 4,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "crowded": {
+          "total": 2,
+          "skip": 2,
+          "successful_ms": {
+            "n": 2,
+            "median": 211.0,
+            "min": 210,
+            "max": 212
+          },
+          "target_ms": {
+            "n": 2,
+            "median": 211.0,
+            "min": 210,
+            "max": 212
+          },
+          "scans": 8,
+          "content_events": {
+            "source": 4,
+            "direct": 4,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "composite": {
+          "total": 2,
+          "skip": 2,
+          "successful_ms": {
+            "n": 2,
+            "median": 157.0,
+            "min": 120,
+            "max": 194
+          },
+          "target_ms": {
+            "n": 2,
+            "median": 157.0,
+            "min": 120,
+            "max": 194
+          },
+          "scans": 8,
+          "content_events": {
+            "source": 4,
+            "direct": 4,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "fast_transition": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 6,
+          "content_events": {
+            "source": 2,
+            "direct": 2,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "noad": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 4,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst": {
+          "total": 2,
+          "skip": 2,
+          "successful_ms": {
+            "n": 2,
+            "median": 1638.5,
+            "min": 1613,
+            "max": 1664
+          },
+          "target_ms": {
+            "n": 2,
+            "median": 68.5,
+            "min": 44,
+            "max": 93
+          },
+          "scans": 64,
+          "content_events": {
+            "source": 61,
+            "direct": 61,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "burst_noad": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 72,
+          "content_events": {
+            "source": 70,
+            "direct": 70,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "decoy": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 4,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "disabled": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 4,
+          "content_events": {
+            "source": 0,
+            "direct": 0,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        },
+        "sticky": {
+          "total": 2,
+          "skip": 0,
+          "successful_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "target_ms": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "scans": 14,
+          "content_events": {
+            "source": 10,
+            "direct": 10,
+            "merged": 0,
+            "trailing": 0,
+            "refresh_miss": 0
+          }
+        }
+      },
+      "content_events": {
+        "source": 155,
+        "direct": 155,
+        "merged": 0,
+        "trailing": 0,
+        "refresh_miss": 0
+      },
+      "burst_target_latency_ms": {
+        "n": 2,
+        "median": 68.5,
+        "min": 44,
+        "max": 93
+      },
+      "scan_us": {
+        "java": {
+          "n": 192,
+          "median": 2596.5,
+          "min": 487,
+          "max": 112825
+        },
+        "rust": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "fallback": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  },
+  "completed": true,
+  "watchdog_disarmed": true
+}

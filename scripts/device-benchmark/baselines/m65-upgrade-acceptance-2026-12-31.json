@@ -1,0 +1,54 @@
+{
+  "scope": "synthetic settings-only package",
+  "package": "com.zfdang.touchhelper.m65lab",
+  "apks": {
+    "m65-baseline.apk": {
+      "source": "d896dc13954cdeaf7f6a71e6201cc01f9e751b77",
+      "version": 278,
+      "sha256": "f58aafb077d401209d54e4fc190d0f4911ba3211164b1bd042b44614616aff1a",
+      "certificate_sha256": "391bfcf2cac93bb2d3ea41cb793b1663a8b22e3e7a0c779d2a05b0b0106e92cf",
+      "bytes": 1961812
+    },
+    "m65-candidate.apk": {
+      "source": "320ecc8258fb7c12d03a68a1cf397bc7bb1034ce",
+      "version": 279,
+      "sha256": "7ba67581d52ccd6120e7ee85603c25c5d1f77b150bcc5bae79b2cd4a14bde690",
+      "certificate_sha256": "391bfcf2cac93bb2d3ea41cb793b1663a8b22e3e7a0c779d2a05b0b0106e92cf",
+      "bytes": 1965908
+    },
+    "m65-rollback.apk": {
+      "source": "d896dc13954cdeaf7f6a71e6201cc01f9e751b77",
+      "version": 280,
+      "sha256": "a4a28b8194701211795c63a4b6d2014b8a6abc0e4e1516488cba0e189b4f65d4",
+      "certificate_sha256": "391bfcf2cac93bb2d3ea41cb793b1663a8b22e3e7a0c779d2a05b0b0106e92cf",
+      "bytes": 1961812
+    }
+  },
+  "phases": [
+    {
+      "phase": "seed",
+      "version": 278,
+      "result": "PASS"
+    },
+    {
+      "phase": "upgrade",
+      "version": 279,
+      "result": "PASS"
+    },
+    {
+      "phase": "restart",
+      "version": 279,
+      "result": "PASS"
+    },
+    {
+      "phase": "rollback",
+      "version": 280,
+      "result": "PASS"
+    }
+  ],
+  "completed": true,
+  "removed": true,
+  "services_unchanged": true,
+  "original_presence_unchanged": true,
+  "preflight": true
+}
