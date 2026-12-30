@@ -1,0 +1,79 @@
+{
+  "scope": "controlled synthetic fixture; no end-to-end battery or production-app claims",
+  "model": "SM-S9180",
+  "android": "16",
+  "sdk": "36",
+  "other_services_before": 3,
+  "original_enabled_before": true,
+  "runs": [
+    {
+      "mode": "off",
+      "scenario": "fast_transition",
+      "index": 0,
+      "cause": "transition",
+      "elapsed_ms": 50,
+      "intended": 0,
+      "wrong": 0
+    },
+    {
+      "mode": "on",
+      "scenario": "fast_transition",
+      "index": 0,
+      "cause": "transition",
+      "elapsed_ms": 49,
+      "intended": 0,
+      "wrong": 0
+    },
+    {
+      "mode": "on",
+      "scenario": "fast_transition",
+      "index": 1,
+      "cause": "transition",
+      "elapsed_ms": 65,
+      "intended": 0,
+      "wrong": 0
+    },
+    {
+      "mode": "on",
+      "scenario": "fast_transition",
+      "index": 2,
+      "cause": "transition",
+      "elapsed_ms": 64,
+      "intended": 0,
+      "wrong": 0
+    },
+    {
+      "mode": "on",
+      "scenario": "fast_transition",
+      "index": 3,
+      "cause": "transition",
+      "elapsed_ms": 55,
+      "intended": 0,
+      "wrong": 0
+    },
+    {
+      "mode": "on",
+      "scenario": "fast_transition",
+      "index": 4,
+      "cause": "transition",
+      "elapsed_ms": 51,
+      "intended": 0,
+      "wrong": 0
+    }
+  ],
+  "restored": true,
+  "service_binding": {
+    "test_process_alive": true,
+    "service_record_present": true
+  },
+  "native_issued": 0,
+  "idle_pss_kib": 44328,
+  "normal_success": {
+    "n": 0,
+    "median_ms": null,
+    "min_ms": null,
+    "max_ms": null
+  },
+  "completed": true,
+  "other_services_unchanged": true
+}

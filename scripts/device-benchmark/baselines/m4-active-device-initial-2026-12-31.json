@@ -1,0 +1,7 @@
+{
+  "scope": "isolated synthetic debug test; no whole-app performance claim",
+  "instrumentation": false,
+  "native_issued": 0,
+  "restored": true,
+  "removed": true
+}

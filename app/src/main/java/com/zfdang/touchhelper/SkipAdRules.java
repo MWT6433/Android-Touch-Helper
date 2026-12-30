@@ -30,11 +30,9 @@ public final class SkipAdRules {
         if (text == null) {
             return Collections.emptyList();
         }
-        String stripped = text.replaceAll("^[\\s\\p{Z}]+|[\\s\\p{Z}]+$", "");
-        if (stripped.isEmpty()) {
-            return Collections.emptyList();
-        }
-        String[] parts = stripped.split("(?U)\\s+");
+        // Android ICU rejects the JDK inline (?U) flag. Unicode White_Space is
+        // separators (Z) plus U+0009..000D and U+0085, on both runtimes.
+        String[] parts = text.split("[\\p{Z}\\u0009-\\u000D\\u0085]+");
         ArrayList<String> result = new ArrayList<>(parts.length);
         for (String part : parts) {
             String clean = stripInvisibleChars(part).trim();

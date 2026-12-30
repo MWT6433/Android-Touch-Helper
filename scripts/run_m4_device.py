@@ -49,6 +49,7 @@ def main():
         result=adb("shell","am","instrument","-w","-e","class","com.zfdang.touchhelper.M4DeviceSessionTest",
                    TEST+"/androidx.test.runner.AndroidJUnitRunner",timeout=120)
         report["instrumentation"]="OK (2 tests)" in result;save()
+        if not report["instrumentation"]:print(result,flush=True)
         if not report["instrumentation"]:raise RuntimeError("M4 native device test failed")
         runner=Path(__file__).resolve().parent/"device-benchmark/run_device_m0.py"
         for name,fast in [("fixture",False),("fast_transition",True)]:

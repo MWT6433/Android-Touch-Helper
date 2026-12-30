@@ -28,6 +28,8 @@ public class M4DeviceSessionTest {
         android.content.Context ctx=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertEquals("com.zfdang.touchhelper.m0",ctx.getPackageName());
         assertTrue(BuildConfig.RUST_ACTIVE_ENABLED);
+        assertEquals(Arrays.asList("a","b","c","d","e"),
+                SkipAdRules.parseKeywords("\u0085a\u00a0b\u000bc\u2007d\u2028e\u3000"));
         Settings settings=Settings.getInstance();
         settings.setDisclosureAccepted(true);
         settings.setKeyWordList("\u8df3\u8fc7");

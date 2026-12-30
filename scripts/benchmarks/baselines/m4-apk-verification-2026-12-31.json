@@ -2,8 +2,8 @@
   {
     "mode": "normal",
     "apk": "debug.apk",
-    "bytes": 6799399,
-    "sha256": "e60f7252a92bfea4eb18ea4f1a9e76883db210665f0486387ee4822ab51ee5ee",
+    "bytes": 6799355,
+    "sha256": "b8bb17c9312aa0f032009a770f11b2d30b7d66636451dbe89c805c70ea87bb38",
     "native": [],
     "dex_native_names_present": null,
     "zipalign_16k_pass": true
@@ -11,8 +11,8 @@
   {
     "mode": "normal",
     "apk": "release.apk",
-    "bytes": 2002607,
-    "sha256": "0a4f52403c45d162a32845febd9bb6d178e3b6fc942eb0ac775d01332dcf5048",
+    "bytes": 2002131,
+    "sha256": "977487338c60068a7ff297971a74fbf7c1e3613d79923b47d3680edd69925010",
     "native": [],
     "dex_native_names_present": null,
     "zipalign_16k_pass": true
@@ -20,8 +20,8 @@
   {
     "mode": "lab",
     "apk": "debug.apk",
-    "bytes": 8037558,
-    "sha256": "58cc4d153452890e811da81050b6d84ea3880df3838dd5edd3d6a948d782b6a1",
+    "bytes": 8106535,
+    "sha256": "23163fba21c80f960eafd8f2ec7eca39bf83a967045174e06e41567941cf735c",
     "native": [
       {
         "abi": "arm64-v8a",
@@ -45,7 +45,7 @@
     "mode": "lab",
     "apk": "release.apk",
     "bytes": 3255850,
-    "sha256": "ee297a334fb52c3579efa09020b717c031f2c91aca85a76cf212a5c6dd5a07cf",
+    "sha256": "4fc7909558c90dacc0722f668d930069002d248ce1b698730f99a7bb55fbda8f",
     "native": [
       {
         "abi": "arm64-v8a",

@@ -231,4 +231,10 @@ public class SkipAdRulesTest {
         // A node with bounds (0, 0, 0, 0) but different id must NOT match bounds
         assertNull(SkipAdRules.findWidget(0, 0, 0, 0, "com.app:id/other", null, null, Collections.singleton(rule)));
     }
+    @Test
+    public void parseKeywords_unicodeWhiteSpaceAcrossAndroidAndJdk() {
+        assertEquals(Arrays.asList("a","b","c","d","e"),
+                SkipAdRules.parseKeywords("\u0085a\u00a0b\u000bc\u2007d\u2028e\u3000"));
+    }
+
 }

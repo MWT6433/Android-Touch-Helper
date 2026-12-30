@@ -1,0 +1,11 @@
+{
+  "scope": "isolated synthetic debug test; no whole-app performance claim",
+  "instrumentation": true,
+  "native_issued": 4,
+  "restored": true,
+  "removed": true,
+  "fixture": true,
+  "fixture_wrong": 0,
+  "fast_transition": true,
+  "fast_transition_wrong": 0
+}

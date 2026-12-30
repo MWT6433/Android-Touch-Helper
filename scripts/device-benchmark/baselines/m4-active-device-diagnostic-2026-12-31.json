@@ -1,0 +1,8 @@
+{
+  "scope": "isolated synthetic debug test; no whole-app performance claim",
+  "instrumentation": false,
+  "native_issued": 0,
+  "restored": true,
+  "removed": true,
+  "reason": "Android ICU PatternSyntaxException for JDK inline (?U) in pre-existing SkipAdRules.parseKeywords; JNI state test passed, fixture setup failed."
+}

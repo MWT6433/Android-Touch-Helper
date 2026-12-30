@@ -1,6 +1,6 @@
 # M4：Rust 活动决策、安全约束和 V2 迁移预览
 
-2026-12-31 · 开发分支 `rust-core-refactor` · **PC 验证通过；真机验收待授权。**
+2026-12-31 · 开发分支 `rust-core-refactor` · **PC 与隔离真机受控安全验证通过；V2 仍是预览。**
 
 ## 1. 实际改动
 
@@ -36,14 +36,23 @@ V2 尚未接进用户编辑界面/SharedPreferences 或 Rust 活动路径；这�
 | M2 Java 金标准 | 30,832/30,832，无差异 |
 | M3 真实 Windows JNI 回归 | 12,800 节点，1,000 生命周期，8,000 并发调用，缺库 fallback 正常 |
 | M4 真实 Windows JNI 状态机 | 20/20，`-Xcheck:jni` 正常 |
-| Java/Robolectric | 108/108，包含 V2 schema/优先级/迁移、旧窗口/错包/禁用/超时/旋转拒绝 |
+| Java/Robolectric | 109/109，包含 V2 schema/优先级/迁移、旧窗口/错包/禁用/超时/旋转拒绝 |
 | ARM64/x86_64 | API 26 NDK 链接成功；Debug/Release 的 5 JNI 导出名、R8 方法名、16KiB ELF/APK 对齐全部通过 |
-| Android 真机受控 UI 与 JNI | 尚未获本阶段手机操作授权，未执行 |
+| Android 真机受控 UI 与 JNI | Android 16 / ARM64 JNI 2/2；37 轮合成场景，0 误点，普通 11/12 成功；已还原服务与清理三包 |
 | 端到端性能、功耗、公开发布 | 未进行，M5/M6 范围 |
 
-APK 实测：普通 Release 2,002,607 B，实验双 ABI Release 3,255,850 B，ARM64 623,672 B，x86_64 593,536 B。完整校验记录：`scripts/benchmarks/baselines/m4-apk-verification-2026-12-31.json`。
+APK 实测：普通 Release 2,002,131 B，实验双 ABI Release 3,255,850 B，ARM64 623,672 B，x86_64 593,536 B。完整校验记录：`scripts/benchmarks/baselines/m4-apk-verification-2026-12-31.json`。
 
 JSON：`scripts/benchmarks/baselines/m4-jni-host-2026-12-31.json` 和 `m4-m3-host-regression-2026-12-31.json`（M3 兼容验证额外 microbenchmark 仅一次采样组，非 M4 端到端性能）。
+
+### 真机验收补充（2026-12-31）
+
+- 设备 SM-S9180 / Android 16 / SDK 36 / ARM64。用户当次授权后，隔离 debug 版与合成 fixture 的测试已运行完成。
+- 首次 JNI 状态机用例通过，但 fixture 准备用例现场发现旧版 SkipAdRules.parseKeywords 使用 JDK inline (?U)，Android ICU 不支持，会抛 PatternSyntaxException。两次诊断失败均已完整恢复与清理，未执行点击。将分词正则换成 Unicode White_Space 显式字符集（Z + U+0009..000D + U+0085），加入 JDK/ART 回归；修复后 2/2 instrumentation 通过，全量 JVM 109/109，正常与 Rust Debug/Release APK 双 ABI/16KiB 验证通过。不改原手机安装。
+- 37 轮原始数据：4 轮 OFF 对照（三普通超时，一 50ms 主动跳转）；33 轮 ON 测试。普通 11/12 成功（首轮漏检超时，保留），成功中位数 257ms，136–384ms；复合关键词 5/5；粘滞界面 2/2 正常超时（各有 1 次点击，不计为跳过成功）；诱饵 2/2 未点击；无广告 3/3 未点击；250ms 切换 4/4 在跳转前命中；50ms 快切换 5/5 主动跳转，无旧点击。所有 37 轮 wrong=0。
+- 合成服务 PID 的最后日志中保留了 4 条确定的 Rust 候选动作发出标记，可证实 Rust 真实接管，但现有日志统计不是逐轮路由审计，不能确定所有点击 Native/Java 占比，也不有 Rust 全程接管的结论。M5 需增加单轮路由计数与冷/热受控性能对比。Debug 版合成用例耗时不等于生产性能提升。
+- 恢复确认：原无障碍服务启用状态恢复，另外 3 个服务保持不变，APP/TEST/FIXTURE 三个临时包已删除，原安装保留。
+- 原始记录：`scripts/device-benchmark/baselines/m4-active-device-2026-12-31*.json`，含 initial/diagnostic 失败报告，fixture 和 fast_transition 原始样本与最终清理状态。真机锁屏/旋转交互仍未独立实测，桌面负用例通过。
 
 ## 4. 可复现入口
 
