@@ -71,9 +71,10 @@ class FakeLab:
             self.services=k.split(" ")[-1].strip("'").split(":");return ""
         if k.startswith("command -v nohup"):return "/system/bin/nohup"
         if k.startswith(("printf %s","sh -n","kill -0")):return ""
-        if k.startswith("date +%s"):self.marker=True;return ""
+        if k.startswith("read -r uptime rest < /proc/uptime"):self.marker=True;return ""
         if k.startswith("test -f "):
             if not self.marker:raise RuntimeError("marker missing")
+            assert " && mv -f " in k and ".next" in k and "kill -0 777" in k, k
             return ""
         if k.startswith("nohup sh "):
             assert " 600 " in k

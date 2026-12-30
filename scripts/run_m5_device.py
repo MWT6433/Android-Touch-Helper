@@ -196,16 +196,25 @@ def main():
     touched_app=False;touched_fixture=False
     watchdog_marker=None
     watchdog_script=None
+    watchdog_pid=None
+
+    def boot_seconds_command(path):
+        return "read -r uptime rest < /proc/uptime && printf '%s\\n' \"${uptime%%.*}\" > "+path
+
     def heartbeat():
         if host_deadline is not None and time.monotonic()>=host_deadline:
             raise RuntimeError("Soak host deadline reached; restoring before watchdog")
         if watchdog_marker:
             path=shlex.quote(watchdog_marker)
-            # Never recreate a watchdog marker that expired or was otherwise removed.
-            adb("shell","test -f "+path+" && date +%s > "+path)
+            # Atomic replacement prevents the device watchdog reading a truncated
+            # heartbeat. Check both marker and live watchdog before updating.
+            script=shlex.quote(watchdog_script)
+            pending=shlex.quote(watchdog_marker+".next")
+            guard="test -f "+path+" && test -f "+script+" && kill -0 "+watchdog_pid
+            adb("shell",guard+" && "+boot_seconds_command(pending)+" && "+guard+" && mv -f "+pending+" "+path)
 
     def arm_watchdog():
-        nonlocal watchdog_marker,watchdog_script
+        nonlocal watchdog_marker,watchdog_script,watchdog_pid
         if not (a.m51 or a.soak):return
         if not adb("shell","command -v nohup").strip():raise RuntimeError("Device nohup unavailable; refusing isolated test without restoration failsafe")
         stem="/data/local/tmp/touchhelper-m51-"+prefix
@@ -213,12 +222,13 @@ def main():
         source=Path(__file__).with_name("m51_restore_watchdog.sh").read_text(encoding="utf-8")
         adb("shell","printf %s "+shlex.quote(source)+" > "+shlex.quote(watchdog_script))
         adb("shell","sh -n "+shlex.quote(watchdog_script))
-        adb("shell","date +%s > "+shlex.quote(watchdog_marker))
+        adb("shell",boot_seconds_command(shlex.quote(watchdog_marker)))
         original_on="1" if any(x.startswith(ORIGINAL+"/") for x in before) else "0"
         launch="nohup sh "+shlex.quote(watchdog_script)+" "+shlex.quote(watchdog_marker)+" "+shlex.quote(watchdog_script)+" "+original_on+" "+str(a.soak_budget_minutes*60 if a.soak else 540)+" </dev/null >/dev/null 2>&1 & echo $!"
         watch_pid=adb("shell",launch)
         if not re.fullmatch(r"\d+",watch_pid):raise RuntimeError("Watchdog launch failed")
         adb("shell","kill -0 "+watch_pid)
+        watchdog_pid=watch_pid
         report["watchdog_armed"]=True;save()
     def disarm_watchdog():
         if not watchdog_marker:return
